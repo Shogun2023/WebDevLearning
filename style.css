@@ -35,7 +35,7 @@
   --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* Базовый сброс */
+/* ===== Базовый сброс ===== */
 *,
 *::before,
 *::after {
@@ -44,6 +44,7 @@
   padding: 0;
 }
 
+/* ===== Базовые стили страницы ===== */
 body {
   font-family:
     system-ui,
@@ -57,20 +58,62 @@ body {
   padding: var(--space-xl);
 }
 
-header {
-  margin-bottom: var(--space-xl);
-  text-align: center;
-}
-
-h1 {
-  color: var(--color-accent);
-  font-size: 2rem;
-  margin-bottom: var(--space-sm);
-}
-
 main {
   max-width: 800px;
   margin: 0 auto;
   text-align: center;
   color: var(--color-text-muted);
+}
+
+/* ===== Шапка ===== */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  max-width: 1200px;
+  margin: 0 auto var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.site-header__logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* ===== Кнопки ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn--primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.btn--primary:hover {
+  background-color: var(--color-accent-hover);
 }
