@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+*.swp
+
+# ApiKeys (пригодится на этапе 6, когда будем работать с API)
+.env
+.env.local
+
+# Node (пригодится на этапе 6)
+node_modules/
