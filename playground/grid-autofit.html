@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Grid: auto-fit vs media queries</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        padding: 2rem;
+        background: #f7f8fa;
+      }
+
+      h2 {
+        margin: 2rem 0 1rem;
+        font-size: 1rem;
+        color: #52606d;
+      }
+
+      .grid-media,
+      .grid-autofit {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .grid-media {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      @media (max-width: 900px) {
+        .grid-media {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .grid-media {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .grid-autofit {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+
+      .item {
+        background: #4f46e5;
+        color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 700;
+      }
+
+      .small-grid {
+        display: grid;
+        gap: 1rem;
+      }
+      .small-grid .grid-autofit {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    </style>
+  </head>
+  <body>
+    <h2>1. Media queries (как в основном проекте)</h2>
+    <div class="grid-media">
+      <div class="item">1</div>
+      <div class="item">2</div>
+      <div class="item">3</div>
+      <div class="item">4</div>
+      <div class="item">5</div>
+      <div class="item">6</div>
+      <div class="item">7</div>
+      <div class="item">8</div>
+    </div>
+
+    <h2>2. auto-fit + minmax (8 элементов — сколько влезет)</h2>
+    <div class="grid-autofit">
+      <div class="item">1</div>
+      <div class="item">2</div>
+      <div class="item">3</div>
+      <div class="item">4</div>
+      <div class="item">5</div>
+      <div class="item">6</div>
+      <div class="item">7</div>
+      <div class="item">8</div>
+    </div>
+
+    <h2>3. auto-fit + minmax (2 элемента — «растягиваются»)</h2>
+    <div class="grid-autofit">
+      <div class="item">1</div>
+      <div class="item">2</div>
+    </div>
+  </body>
+</html>

@@ -58,10 +58,8 @@ body {
 }
 
 main {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
-  text-align: center;
-  color: var(--color-text-muted);
 }
 
 /* ===== Шапка ===== */
@@ -254,6 +252,84 @@ main {
   height: 16px;
   color: var(--color-text-muted);
   pointer-events: none;
+}
+
+/* ===== Сетка карточек ===== */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-lg);
+}
+
+/* ===== Карточка (заглушка) ===== */
+.game-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.game-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.game-card__cover {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  text-align: center;
+}
+
+.game-card__placeholder {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Тона обложек — разные цвета для разных карточек */
+.game-card__cover[data-tone="1"] {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+.game-card__cover[data-tone="2"] {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+}
+.game-card__cover[data-tone="3"] {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+.game-card__cover[data-tone="4"] {
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+}
+.game-card__cover[data-tone="5"] {
+  background: linear-gradient(135deg, #fa709a, #fee140);
+}
+.game-card__cover[data-tone="6"] {
+  background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+}
+.game-card__cover[data-tone="7"] {
+  background: linear-gradient(135deg, #ff6a00, #ee0979);
+}
+.game-card__cover[data-tone="8"] {
+  background: linear-gradient(135deg, #232526, #414345);
+}
+
+/* ===== Адаптивность сетки ===== */
+@media (max-width: 900px) {
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ===== Счётчики ===== */
