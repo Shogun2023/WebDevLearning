@@ -278,12 +278,42 @@ main {
 }
 
 .game-card__cover {
+  position: relative;
   aspect-ratio: 3 / 4;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-md);
   text-align: center;
+}
+
+/* ===== Бейдж статуса ===== */
+.game-card__badge {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}
+
+/* Цвета бейджей через переменные статусов */
+.game-card__badge--backlog {
+  background-color: var(--status-backlog);
+}
+.game-card__badge--playing {
+  background-color: var(--status-playing);
+}
+.game-card__badge--completed {
+  background-color: var(--status-completed);
+}
+.game-card__badge--dropped {
+  background-color: var(--status-dropped);
 }
 
 .game-card__placeholder {
