@@ -5,17 +5,17 @@ body
 │   └── button.btn.btn--primary     — «+ Добавить игру»
 │
 ├── section.stats
-│   └── div.stat × 4
-│       ├── svg.stat__icon          — иконка статуса
-│       ├── span.stat__label        — «Всего» / «Прохожу» / …
-│       └── span.stat__value        — число (42 / 3 / 28 / 11)
+│   └── div.stat × 5
+│       ├── svg.stat__icon
+│       ├── span.stat__label        — Всего / Бэклог / Прохожу / Пройдено / Брошено
+│       └── span.stat__value
 │
 ├── section.filters
 │   ├── div.search
 │   │   ├── svg.search__icon        — лупа
 │   │   └── input[type=search]      — «Поиск по названию…»
 │   ├── div.chips
-│   │   └── button.chip × 6         — Все / Backlog / Playing / …
+│   │   └── button.chip × 5         — Все / Бэклог / Прохожу / Пройдено / Брошено
 │   └── div.sort
 │       ├── label                   — «Сортировка:»
 │       └── select                  — по дате / по названию / по рейтингу
