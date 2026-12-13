@@ -1,0 +1,78 @@
+// Массив с данными игр
+const games = [
+  {
+    id: 1,
+    title: "The Witcher 3: Wild Hunt",
+    platform: "PC",
+    year: 2015,
+    rating: 9,
+    status: "playing",
+    tone: 1,
+  },
+  {
+    id: 2,
+    title: "Hades",
+    platform: "PC",
+    year: 2020,
+    rating: 9,
+    status: "completed",
+    tone: 2,
+  },
+  {
+    id: 3,
+    title: "Elden Ring",
+    platform: "PS5",
+    year: 2022,
+    rating: 10,
+    status: "completed",
+    tone: 3,
+  },
+  {
+    id: 4,
+    title: "Stardew Valley",
+    platform: "PC",
+    year: 2016,
+    rating: 8,
+    status: "backlog",
+    tone: 4,
+  },
+  {
+    id: 5,
+    title: "Hollow Knight",
+    platform: "PC",
+    year: 2017,
+    rating: 9,
+    status: "completed",
+    tone: 5,
+  },
+  {
+    id: 6,
+    title: "Cyberpunk 2077",
+    platform: "PC",
+    year: 2020,
+    rating: 6,
+    status: "dropped",
+    tone: 6,
+  },
+  {
+    id: 7,
+    title: "Disco Elysium",
+    platform: "PC",
+    year: 2019,
+    rating: 9,
+    status: "playing",
+    tone: 7,
+  },
+  {
+    id: 8,
+    title: "Celeste",
+    platform: "PC",
+    year: 2018,
+    rating: 8,
+    status: "backlog",
+    tone: 8,
+  },
+];
+
+// Выводим данные в консоль для проверки
+console.log("Данные загружены:", games);
