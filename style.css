@@ -449,41 +449,6 @@ main {
   background: linear-gradient(135deg, #232526, #414345);
 }
 
-/* ===== Пустое состояние ===== */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-2xl) var(--space-md);
-  background-color: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-
-.empty-state__icon {
-  width: 64px;
-  height: 64px;
-  color: var(--color-text-muted);
-  opacity: 0.5;
-  margin-bottom: var(--space-md);
-}
-
-.empty-state__title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--color-text);
-  margin-bottom: var(--space-xs);
-}
-
-.empty-state__text {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  max-width: 300px;
-  margin-bottom: var(--space-lg);
-}
-
 /* ===== Адаптивность сетки ===== */
 @media (max-width: 900px) {
   .games-grid {
@@ -537,4 +502,197 @@ main {
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-text);
+}
+
+/* ===== Пустое состояние ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.empty-state__icon {
+  width: 64px;
+  height: 64px;
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  margin-bottom: var(--space-md);
+}
+
+.empty-state__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-state__text {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  max-width: 300px;
+  margin-bottom: var(--space-lg);
+}
+
+/* ===== Подвал ===== */
+.site-footer {
+  max-width: 1200px;
+  margin: var(--space-2xl) auto 0;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* ===== Адаптивность (мобильный вид) ===== */
+@media (max-width: 600px) {
+  /* 1. Общие отступы страницы */
+  body {
+    padding: var(--space-md);
+  }
+
+  /* 2. Шапка */
+  .site-header {
+    flex-wrap: wrap; /* Разрешаем перенос, если не влезет */
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .site-header__logo {
+    font-size: 1.25rem; /* Уменьшаем логотип */
+  }
+
+  /* Прячем текст кнопки, оставляем только плюс */
+  .site-header .btn--primary {
+    padding: var(--space-sm);
+    font-size: 0; /* Прячем текст визуально */
+  }
+
+  .site-header .btn--primary::before {
+    content: "+";
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  /* 3. Счётчики (2 колонки вместо 5) */
+  .stats__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat {
+    flex-wrap: wrap; /* Разрешаем перенос внутри пилюли */
+    padding: var(--space-sm);
+  }
+
+  .stat__label {
+    font-size: 0.75rem;
+  }
+
+  .stat__value {
+    font-size: 1rem;
+  }
+
+  /* 4. Фильтры (в колонку) */
+  .filters {
+    flex-direction: column;
+    align-items: stretch; /* Растягиваем элементы на всю ширину */
+  }
+
+  .search {
+    min-width: 100%; /* Поиск на всю ширину */
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--space-xs);
+
+    /* ЖЕСТКО ОГРАНИЧИВАЕМ ШИРИНУ, ЧТОБЫ НЕ РАСТЯГИВАТЬ СТРАНИЦУ */
+    width: 100%;
+    max-width: 100%;
+
+    /* Скрываем скроллбар */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Скрываем скроллбар в Chrome/Safari */
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0; /* Запрещаем чипам сжиматься, чтобы они сохраняли форму */
+  }
+
+  .sort {
+    justify-content: space-between; /* Раздвигаем лейбл и селект */
+    width: 100%;
+  }
+
+  .sort__wrap {
+    flex-grow: 1; /* Селект занимает всё свободное место справа от лейбла */
+  }
+
+  .sort__select {
+    width: 100%;
+  }
+
+  /* 5. Футер */
+  .site-footer {
+    margin-top: var(--space-xl);
+    font-size: 0.75rem;
+  }
+
+  /* 6. Карточки (горизонтальные) */
+  .game-card {
+    flex-direction: row; /* Меняем ось с колонки на строку */
+    align-items: stretch;
+  }
+
+  .game-card__cover {
+    width: 120px; /* Фиксируем ширину обложки */
+    aspect-ratio: auto; /* Отключаем жесткие пропорции 3:4 */
+    flex-shrink: 0; /* Запрещаем обложке сжиматься */
+  }
+
+  .game-card__placeholder {
+    font-size: 0.75rem; /* Уменьшаем текст на обложке */
+    padding: var(--space-xs);
+  }
+
+  .game-card__badge {
+    font-size: 0.625rem; /* Уменьшаем бейдж */
+    top: var(--space-xs);
+    right: var(--space-xs);
+    padding: 0.125rem 0.25rem;
+  }
+
+  .game-card__body {
+    padding: var(--space-sm);
+    /* Текстовая часть занимает оставшееся место */
+  }
+
+  .game-card__title {
+    font-size: 0.875rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .game-card__actions {
+    padding: 0 var(--space-sm) var(--space-sm);
+    margin-top: auto; /* Прижимаем кнопки к низу правой колонки */
+  }
+
+  .game-card__action {
+    padding: var(--space-xs);
+  }
 }
