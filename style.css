@@ -8,6 +8,7 @@
   --color-accent: #4f46e5;
   --color-accent-hover: #4338ca;
   --color-border: #e5e7eb;
+  --color-danger: #ef4444;
 
   /* Цвета — статусы игр */
   --status-backlog: #64748b;
@@ -331,6 +332,7 @@ main {
   flex-direction: column;
   gap: var(--space-xs);
   padding: var(--space-md);
+  flex-grow: 1;
 }
 
 .game-card__title {
@@ -367,6 +369,53 @@ main {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text-muted);
+}
+
+/* ===== Кнопки действий в карточке ===== */
+.game-card__actions {
+  display: flex;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.game-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: var(--space-xs) 0;
+  font: inherit;
+  color: var(--color-text-muted);
+  background-color: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.game-card__action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.game-card__action:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+  background-color: var(--color-bg);
+}
+
+.game-card__action--danger:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+.game-card__action:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Тона обложек — разные цвета для разных карточек */
