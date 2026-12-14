@@ -125,6 +125,36 @@ function renderGames(gamesArray) {
   gridContainer.innerHTML = cardsHTML;
 }
 
+// Функция для подсчета и обновления статистики
+function updateStats() {
+  // 1. Считаем общее количество игр
+  const total = games.length;
+
+  // 2. Считаем игры с конкретным статусом с помощью .filter()
+  const backlogCount = games.filter(function (game) {
+    return game.status === "backlog";
+  }).length;
+
+  const playingCount = games.filter(function (game) {
+    return game.status === "playing";
+  }).length;
+
+  const completedCount = games.filter(function (game) {
+    return game.status === "completed";
+  }).length;
+
+  const droppedCount = games.filter(function (game) {
+    return game.status === "dropped";
+  }).length;
+
+  // 3. Находим элементы на странице и вставляем в них цифры
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-backlog").textContent = backlogCount;
+  document.getElementById("stat-playing").textContent = playingCount;
+  document.getElementById("stat-completed").textContent = completedCount;
+  document.getElementById("stat-dropped").textContent = droppedCount;
+}
+
 // Вспомогательная функция для красивого текста статуса
 function getStatusLabel(status) {
   const labels = {
@@ -145,3 +175,4 @@ function getStars(rating) {
 
 // ВЫЗЫВАЕМ ФУНКЦИЮ, чтобы отрисовать карточки при загрузке
 renderGames(games);
+updateStats();
