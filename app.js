@@ -155,33 +155,48 @@ const chips = document.querySelectorAll(".chip");
 // Переменные для хранения текущего состояния фильтров
 let currentSearchQuery = "";
 let currentStatusFilter = "all";
+let currentSort = "date-desc";
+
+const sortSelect = document.getElementById("sort-select");
 
 // Главная функция, которая применяет фильтры и перерисовывает экран
 function applyFilters() {
-  // 1. Берем исходный массив
+  // 1. Берём исходный массив
   let filteredGames = games;
 
-  // 2. Фильтруем по статусу (если выбран не "Все")
+  // 2. Фильтруем по статусу
   if (currentStatusFilter !== "all") {
     filteredGames = filteredGames.filter(
       (game) => game.status === currentStatusFilter,
     );
   }
 
-  // 3. Фильтруем по поисковому запросу (если он не пустой)
+  // 3. Фильтруем по поиску
   if (currentSearchQuery !== "") {
     filteredGames = filteredGames.filter((game) =>
       game.title.toLowerCase().includes(currentSearchQuery.toLowerCase()),
     );
   }
 
-  // 4. Проверяем, есть ли что отрисовать
-  if (filteredGames.length === 0) {
-    // Если ничего не найдено:
-    gridContainer.hidden = true; // Скрываем сетку
-    emptyState.hidden = false; // Показываем пустое состояние
+  // 4. Сортируем (на копии — чтобы не мутировать исходный массив!)
+  filteredGames = [...filteredGames];
 
-    // Меняем текст в зависимости от причины
+  const [sortField, sortDir] = currentSort.split("-");
+  const sign = sortDir === "asc" ? 1 : -1;
+
+  if (sortField === "date") {
+    filteredGames.sort((a, b) => (a.id - b.id) * sign);
+  } else if (sortField === "title") {
+    filteredGames.sort((a, b) => a.title.localeCompare(b.title, "ru") * sign);
+  } else if (sortField === "rating") {
+    filteredGames.sort((a, b) => (a.rating - b.rating) * sign);
+  }
+
+  // 5. Проверяем, есть ли что отрисовать
+  if (filteredGames.length === 0) {
+    gridContainer.hidden = true;
+    emptyState.hidden = false;
+
     if (games.length === 0) {
       emptyTitle.textContent = "Пока пусто";
       emptyText.textContent =
@@ -192,11 +207,8 @@ function applyFilters() {
         "Попробуйте изменить запрос или сбросить фильтры.";
     }
   } else {
-    // Если игры есть:
-    gridContainer.hidden = false; // Показываем сетку
-    emptyState.hidden = true; // Скрываем пустое состояние
-
-    // Отрисовываем отфильтрованные карточки
+    gridContainer.hidden = false;
+    emptyState.hidden = true;
     renderGames(filteredGames);
   }
 }
@@ -222,6 +234,12 @@ chips.forEach(function (chip) {
     currentStatusFilter = chip.dataset.status;
     applyFilters(); // Перерисовываем
   });
+});
+
+// 3. Слушаем смену сортировки
+sortSelect.addEventListener("change", function (event) {
+  currentSort = event.target.value;
+  applyFilters();
 });
 
 // Вспомогательная функция для красивого текста статуса

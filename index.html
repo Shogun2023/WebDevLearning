@@ -156,9 +156,12 @@
         <label for="sort-select" class="sort__label">Сортировка:</label>
         <div class="sort__wrap">
           <select id="sort-select" class="sort__select">
-            <option value="date">по дате добавления</option>
-            <option value="title">по названию</option>
-            <option value="rating">по рейтингу</option>
+            <option value="date-desc">по дате: сначала новые</option>
+            <option value="date-asc">по дате: сначала старые</option>
+            <option value="title-asc">по названию: А–Я</option>
+            <option value="title-desc">по названию: Я–А</option>
+            <option value="rating-desc">по рейтингу: сначала высокие</option>
+            <option value="rating-asc">по рейтингу: сначала низкие</option>
           </select>
           <svg
             class="sort__arrow"
