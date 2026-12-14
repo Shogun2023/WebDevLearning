@@ -137,11 +137,19 @@
       </div>
 
       <div class="chips">
-        <button type="button" class="chip is-active">Все</button>
-        <button type="button" class="chip">Бэклог</button>
-        <button type="button" class="chip">Прохожу</button>
-        <button type="button" class="chip">Пройдено</button>
-        <button type="button" class="chip">Брошено</button>
+        <button type="button" class="chip is-active" data-status="all">
+          Все
+        </button>
+        <button type="button" class="chip" data-status="backlog">Бэклог</button>
+        <button type="button" class="chip" data-status="playing">
+          Прохожу
+        </button>
+        <button type="button" class="chip" data-status="completed">
+          Пройдено
+        </button>
+        <button type="button" class="chip" data-status="dropped">
+          Брошено
+        </button>
       </div>
 
       <div class="sort">

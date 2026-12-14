@@ -125,35 +125,78 @@ function renderGames(gamesArray) {
   gridContainer.innerHTML = cardsHTML;
 }
 
-// Функция для подсчета и обновления статистики
+// Функция для подсчета статистики (всегда считает полный массив games)
 function updateStats() {
-  // 1. Считаем общее количество игр
   const total = games.length;
 
-  // 2. Считаем игры с конкретным статусом с помощью .filter()
-  const backlogCount = games.filter(function (game) {
-    return game.status === "backlog";
-  }).length;
+  const backlogCount = games.filter((g) => g.status === "backlog").length;
+  const playingCount = games.filter((g) => g.status === "playing").length;
+  const completedCount = games.filter((g) => g.status === "completed").length;
+  const droppedCount = games.filter((g) => g.status === "dropped").length;
 
-  const playingCount = games.filter(function (game) {
-    return game.status === "playing";
-  }).length;
-
-  const completedCount = games.filter(function (game) {
-    return game.status === "completed";
-  }).length;
-
-  const droppedCount = games.filter(function (game) {
-    return game.status === "dropped";
-  }).length;
-
-  // 3. Находим элементы на странице и вставляем в них цифры
   document.getElementById("stat-total").textContent = total;
   document.getElementById("stat-backlog").textContent = backlogCount;
   document.getElementById("stat-playing").textContent = playingCount;
   document.getElementById("stat-completed").textContent = completedCount;
   document.getElementById("stat-dropped").textContent = droppedCount;
 }
+
+// ===== ЛОГИКА ФИЛЬТРАЦИИ =====
+
+// Находим элементы управления
+const searchInput = document.querySelector(".search__input");
+const chips = document.querySelectorAll(".chip");
+
+// Переменные для хранения текущего состояния фильтров
+let currentSearchQuery = "";
+let currentStatusFilter = "all";
+
+// Главная функция, которая применяет фильтры и перерисовывает экран
+function applyFilters() {
+  // 1. Берем исходный массив
+  let filteredGames = games;
+
+  // 2. Фильтруем по статусу (если выбран не "Все")
+  if (currentStatusFilter !== "all") {
+    filteredGames = filteredGames.filter(
+      (game) => game.status === currentStatusFilter,
+    );
+  }
+
+  // 3. Фильтруем по поисковому запросу (если он не пустой)
+  if (currentSearchQuery !== "") {
+    filteredGames = filteredGames.filter((game) =>
+      // Переводим всё в нижний регистр, чтобы поиск не зависел от регистра букв
+      game.title.toLowerCase().includes(currentSearchQuery.toLowerCase()),
+    );
+  }
+
+  // 4. Обновляем экран (сетку карточек и счётчики)
+  renderGames(filteredGames);
+}
+
+// ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+
+// 1. Слушаем ввод текста в поиске
+searchInput.addEventListener("input", function (event) {
+  currentSearchQuery = event.target.value; // Запоминаем, что ввел пользователь
+  applyFilters(); // Перерисовываем
+});
+
+// 2. Слушаем клики по чипам
+chips.forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    // Снимаем класс is-active со всех чипов
+    chips.forEach((c) => c.classList.remove("is-active"));
+
+    // Добавляем класс is-active тому чипу, по которому кликнули
+    chip.classList.add("is-active");
+
+    // Запоминаем выбранный статус из data-атрибута
+    currentStatusFilter = chip.dataset.status;
+    applyFilters(); // Перерисовываем
+  });
+});
 
 // Вспомогательная функция для красивого текста статуса
 function getStatusLabel(status) {
@@ -173,6 +216,6 @@ function getStars(rating) {
   return "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
 }
 
-// ВЫЗЫВАЕМ ФУНКЦИЮ, чтобы отрисовать карточки при загрузке
-renderGames(games);
+// Первоначальный запуск при загрузке
 updateStats();
+applyFilters();
