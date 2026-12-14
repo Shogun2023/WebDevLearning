@@ -80,6 +80,11 @@ console.log("Данные загружены:", games);
 // Находим контейнер в HTML, куда будем складывать карточки
 const gridContainer = document.querySelector(".games-grid");
 
+// Находим элементы пустого состояния
+const emptyState = document.querySelector(".empty-state");
+const emptyTitle = document.querySelector(".empty-state__title");
+const emptyText = document.querySelector(".empty-state__text");
+
 // Функция для отрисовки карточек
 function renderGames(gamesArray) {
   // 1. Проходимся по массиву (map) и превращаем каждый объект в HTML-строку
@@ -166,13 +171,34 @@ function applyFilters() {
   // 3. Фильтруем по поисковому запросу (если он не пустой)
   if (currentSearchQuery !== "") {
     filteredGames = filteredGames.filter((game) =>
-      // Переводим всё в нижний регистр, чтобы поиск не зависел от регистра букв
       game.title.toLowerCase().includes(currentSearchQuery.toLowerCase()),
     );
   }
 
-  // 4. Обновляем экран (сетку карточек и счётчики)
-  renderGames(filteredGames);
+  // 4. Проверяем, есть ли что отрисовать
+  if (filteredGames.length === 0) {
+    // Если ничего не найдено:
+    gridContainer.hidden = true; // Скрываем сетку
+    emptyState.hidden = false; // Показываем пустое состояние
+
+    // Меняем текст в зависимости от причины
+    if (games.length === 0) {
+      emptyTitle.textContent = "Пока пусто";
+      emptyText.textContent =
+        "Добавьте первую игру, чтобы начать отслеживать свой прогресс.";
+    } else {
+      emptyTitle.textContent = "Ничего не найдено";
+      emptyText.textContent =
+        "Попробуйте изменить запрос или сбросить фильтры.";
+    }
+  } else {
+    // Если игры есть:
+    gridContainer.hidden = false; // Показываем сетку
+    emptyState.hidden = true; // Скрываем пустое состояние
+
+    // Отрисовываем отфильтрованные карточки
+    renderGames(filteredGames);
+  }
 }
 
 // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
