@@ -260,6 +260,36 @@ function getStars(rating) {
   return "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
 }
 
+// ===== МОДАЛЬНОЕ ОКНО =====
+
+const modal = document.getElementById("game-modal");
+const openModalBtn = document.querySelector(".site-header .btn--primary"); // Кнопка "+ Добавить игру"
+const closeModalBtn = document.getElementById("modal-close");
+const cancelModalBtn = document.getElementById("modal-cancel");
+
+// Открытие
+openModalBtn.addEventListener("click", function () {
+  modal.showModal(); // Встроенный метод тега <dialog>
+});
+
+// Закрытие по крестику
+closeModalBtn.addEventListener("click", function () {
+  modal.close();
+});
+
+// Закрытие по кнопке "Отмена"
+cancelModalBtn.addEventListener("click", function () {
+  modal.close();
+});
+
+// Закрытие по клику на затемненный фон (вне окна)
+modal.addEventListener("click", function (event) {
+  // Если клик пришелся ровно по тегу <dialog> (фону), а не по форме внутри
+  if (event.target === modal) {
+    modal.close();
+  }
+});
+
 // Первоначальный запуск при загрузке
 updateStats();
 applyFilters();

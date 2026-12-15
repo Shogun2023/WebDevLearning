@@ -210,6 +210,108 @@
       <p>Учебный проект · WebDevLearning · 2026</p>
     </footer>
 
+    <!-- Модальное окно добавления игры -->
+    <dialog id="game-modal" class="modal">
+      <form id="game-form" class="modal__form" method="dialog">
+        <div class="modal__header">
+          <h2 class="modal__title" id="modal-title">Добавить игру</h2>
+          <button
+            type="button"
+            class="modal__close"
+            id="modal-close"
+            aria-label="Закрыть окно"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal__body">
+          <div class="form-group">
+            <label for="game-title" class="form-label">Название игры</label>
+            <input
+              type="text"
+              id="game-title"
+              name="title"
+              class="form-input"
+              required
+              placeholder="Например: The Witcher 3"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="game-platform" class="form-label">Платформа</label>
+              <select id="game-platform" name="platform" class="form-input">
+                <option value="PC">PC</option>
+                <option value="PS5">PS5</option>
+                <option value="PS4">PS4</option>
+                <option value="Xbox">Xbox</option>
+                <option value="Switch">Switch</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="game-year" class="form-label">Год выхода</label>
+              <input
+                type="number"
+                id="game-year"
+                name="year"
+                class="form-input"
+                required
+                min="1970"
+                max="2030"
+                placeholder="2023"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="game-rating" class="form-label">Рейтинг (1–10)</label>
+              <input
+                type="number"
+                id="game-rating"
+                name="rating"
+                class="form-input"
+                required
+                min="1"
+                max="10"
+                placeholder="9"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="game-status" class="form-label">Статус</label>
+              <select id="game-status" name="status" class="form-input">
+                <option value="backlog">Бэклог</option>
+                <option value="playing">Прохожу</option>
+                <option value="completed">Пройдено</option>
+                <option value="dropped">Брошено</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary" id="modal-cancel">
+            Отмена
+          </button>
+          <button type="submit" class="btn btn--primary">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Подключаем JavaScript в самом конце -->
     <script src="app.js"></script>
   </body>
