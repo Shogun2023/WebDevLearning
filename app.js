@@ -1,5 +1,5 @@
 // Массив с данными игр
-const games = [
+let games = [
   {
     id: 1,
     title: "The Witcher 3: Wild Hunt",
@@ -294,6 +294,27 @@ function openModalForEdit(id) {
   modal.showModal();
 }
 
+// Удаление игры
+function deleteGame(id) {
+  const game = games.find((g) => g.id === id);
+  if (!game) return;
+
+  const confirmed = confirm(`Удалить игру «${game.title}»?`);
+  if (!confirmed) return;
+
+  // Иммутабельное удаление: создаём новый массив без удалённой игры
+  games = games.filter((g) => g.id !== id);
+
+  // Если редактировали именно эту игру — сбрасываем режим
+  if (editingGameId === id) {
+    editingGameId = null;
+  }
+
+  // Обновляем интерфейс
+  updateStats();
+  applyFilters();
+}
+
 // Делегирование кликов по кнопкам внутри карточек
 gridContainer.addEventListener("click", function (event) {
   const actionBtn = event.target.closest("[data-action]");
@@ -308,8 +329,9 @@ gridContainer.addEventListener("click", function (event) {
   }
 
   if (action === "delete") {
-    // Реализуем в 3.4
-    // deleteGame(id);
+    if (action === "delete") {
+      deleteGame(id);
+    }
   }
 });
 
