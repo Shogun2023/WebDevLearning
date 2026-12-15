@@ -290,6 +290,80 @@ modal.addEventListener("click", function (event) {
   }
 });
 
+// ===== СОЗДАНИЕ ИГРЫ (Create) =====
+
+const gameForm = document.getElementById("game-form");
+
+gameForm.addEventListener("submit", function (event) {
+  // 1. Останавливаем стандартное поведение формы (перезагрузку страницы)
+  event.preventDefault();
+
+  // 2. Читаем значения полей
+  const title = document.getElementById("game-title").value.trim();
+  const platform = document.getElementById("game-platform").value;
+  const year = Number(document.getElementById("game-year").value);
+  const rating = Number(document.getElementById("game-rating").value);
+  const status = document.getElementById("game-status").value;
+
+  // 3. Простая проверка (на случай, если браузер пропустил)
+  if (title === "") {
+    alert("Введите название игры");
+    return;
+  }
+
+  // 4. Генерируем новый id (максимальный существующий + 1)
+  const maxId = games.reduce(function (max, game) {
+    return Math.max(max, game.id);
+  }, 0);
+  const newId = maxId + 1;
+
+  // 5. Случайный тон обложки (1–8)
+  const tone = Math.floor(Math.random() * 8) + 1;
+
+  // 6. Создаём новый объект игры
+  const newGame = {
+    id: newId,
+    title: title,
+    platform: platform,
+    year: year,
+    rating: rating,
+    status: status,
+    tone: tone,
+  };
+
+  // 7. Добавляем в массив
+  games.push(newGame);
+
+  // 8. Сбрасываем фильтры, чтобы новая игра точно была видна
+  resetFilters();
+
+  // 9. Обновляем интерфейс
+  updateStats();
+  applyFilters();
+
+  // 10. Закрываем окно и очищаем форму
+  modal.close();
+  gameForm.reset();
+});
+
+// Сброс всех фильтров и поиска к начальному состоянию
+function resetFilters() {
+  currentStatusFilter = "all";
+  currentSearchQuery = "";
+  searchInput.value = "";
+
+  // Снимаем активный класс со всех чипов
+  chips.forEach(function (chip) {
+    chip.classList.remove("is-active");
+  });
+
+  // Делаем активным чип "Все"
+  const allChip = document.querySelector('.chip[data-status="all"]');
+  if (allChip) {
+    allChip.classList.add("is-active");
+  }
+}
+
 // Первоначальный запуск при загрузке
 updateStats();
 applyFilters();
