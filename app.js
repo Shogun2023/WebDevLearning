@@ -91,7 +91,7 @@ function renderGames(gamesArray) {
   const cardsHTML = gamesArray
     .map(function (game) {
       return `
-      <article class="game-card">
+      <article class="game-card" data-id="${game.id}">
         <div class="game-card__cover" data-tone="${game.tone}">
           <span class="game-card__badge game-card__badge--${game.status}">${getStatusLabel(game.status)}</span>
           <span class="game-card__placeholder">${game.title}</span>
@@ -107,12 +107,12 @@ function renderGames(gamesArray) {
         </div>
         
         <div class="game-card__actions">
-          <button type="button" class="game-card__action" aria-label="Изменить статус">
+          <button type="button" class="game-card__action" data-action="edit" aria-label="Изменить статус">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
             </svg>
           </button>
-          <button type="button" class="game-card__action game-card__action--danger" aria-label="Удалить игру">
+          <button type="button" class="game-card__action game-card__action--danger" data-action="delete" aria-label="Удалить игру">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="3 6 5 6 21 6" />
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -156,6 +156,7 @@ const chips = document.querySelectorAll(".chip");
 let currentSearchQuery = "";
 let currentStatusFilter = "all";
 let currentSort = "date-desc";
+let editingGameId = null; // null — режим создания; число — режим редактирования
 
 const sortSelect = document.getElementById("sort-select");
 
@@ -267,10 +268,56 @@ const openModalBtn = document.querySelector(".site-header .btn--primary"); // К
 const closeModalBtn = document.getElementById("modal-close");
 const cancelModalBtn = document.getElementById("modal-cancel");
 
-// Открытие
-openModalBtn.addEventListener("click", function () {
-  modal.showModal(); // Встроенный метод тега <dialog>
+// Открыть модалку в режиме создания
+function openModalForCreate() {
+  editingGameId = null;
+  modalTitle.textContent = "Добавить игру";
+  gameForm.reset(); // очищаем поля
+  modal.showModal();
+}
+
+// Открыть модалку в режиме редактирования
+function openModalForEdit(id) {
+  const game = games.find((g) => g.id === id);
+  if (!game) return;
+
+  editingGameId = id;
+  modalTitle.textContent = "Редактировать игру";
+
+  // Заполняем поля данными игры
+  document.getElementById("game-title").value = game.title;
+  document.getElementById("game-platform").value = game.platform;
+  document.getElementById("game-year").value = game.year;
+  document.getElementById("game-rating").value = game.rating;
+  document.getElementById("game-status").value = game.status;
+
+  modal.showModal();
+}
+
+// Делегирование кликов по кнопкам внутри карточек
+gridContainer.addEventListener("click", function (event) {
+  const actionBtn = event.target.closest("[data-action]");
+  if (!actionBtn) return; // клик не по кнопке — выходим
+
+  const action = actionBtn.dataset.action;
+  const card = actionBtn.closest(".game-card");
+  const id = Number(card.dataset.id);
+
+  if (action === "edit") {
+    openModalForEdit(id);
+  }
+
+  if (action === "delete") {
+    // Реализуем в 3.4
+    // deleteGame(id);
+  }
 });
+
+// Ссылка на заголовок модалки
+const modalTitle = document.getElementById("modal-title");
+
+// Кнопка "+ Добавить игру" в шапке → режим создания
+openModalBtn.addEventListener("click", openModalForCreate);
 
 // Закрытие по крестику
 closeModalBtn.addEventListener("click", function () {
@@ -295,55 +342,58 @@ modal.addEventListener("click", function (event) {
 const gameForm = document.getElementById("game-form");
 
 gameForm.addEventListener("submit", function (event) {
-  // 1. Останавливаем стандартное поведение формы (перезагрузку страницы)
   event.preventDefault();
 
-  // 2. Читаем значения полей
+  // Читаем поля
   const title = document.getElementById("game-title").value.trim();
   const platform = document.getElementById("game-platform").value;
   const year = Number(document.getElementById("game-year").value);
   const rating = Number(document.getElementById("game-rating").value);
   const status = document.getElementById("game-status").value;
 
-  // 3. Простая проверка (на случай, если браузер пропустил)
   if (title === "") {
     alert("Введите название игры");
     return;
   }
 
-  // 4. Генерируем новый id (максимальный существующий + 1)
-  const maxId = games.reduce(function (max, game) {
-    return Math.max(max, game.id);
-  }, 0);
-  const newId = maxId + 1;
+  if (editingGameId === null) {
+    // ===== РЕЖИМ СОЗДАНИЯ =====
+    const maxId = games.reduce((max, g) => Math.max(max, g.id), 0);
+    const newId = maxId + 1;
+    const tone = Math.floor(Math.random() * 8) + 1;
 
-  // 5. Случайный тон обложки (1–8)
-  const tone = Math.floor(Math.random() * 8) + 1;
+    games.push({
+      id: newId,
+      title,
+      platform,
+      year,
+      rating,
+      status,
+      tone,
+    });
 
-  // 6. Создаём новый объект игры
-  const newGame = {
-    id: newId,
-    title: title,
-    platform: platform,
-    year: year,
-    rating: rating,
-    status: status,
-    tone: tone,
-  };
+    resetFilters();
+  } else {
+    // ===== РЕЖИМ РЕДАКТИРОВАНИЯ =====
+    const game = games.find((g) => g.id === editingGameId);
+    if (game) {
+      game.title = title;
+      game.platform = platform;
+      game.year = year;
+      game.rating = rating;
+      game.status = status;
+      // tone не трогаем — обложка остаётся прежней
+    }
+  }
 
-  // 7. Добавляем в массив
-  games.push(newGame);
-
-  // 8. Сбрасываем фильтры, чтобы новая игра точно была видна
-  resetFilters();
-
-  // 9. Обновляем интерфейс
+  // Обновляем интерфейс
   updateStats();
   applyFilters();
 
-  // 10. Закрываем окно и очищаем форму
+  // Закрываем окно
   modal.close();
   gameForm.reset();
+  editingGameId = null; // сбрасываем режим
 });
 
 // Сброс всех фильтров и поиска к начальному состоянию
