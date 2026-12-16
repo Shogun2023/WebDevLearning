@@ -27,7 +27,7 @@ function loadGames() {
 }
 
 // Массив с данными игр
-let games = [
+const DEFAULT_GAMES = [
   {
     id: 1,
     title: "The Witcher 3: Wild Hunt",
@@ -101,6 +101,8 @@ let games = [
     tone: 8,
   },
 ];
+
+let games = loadGames() || DEFAULT_GAMES;
 
 // Выводим данные в консоль для проверки
 console.log("Данные загружены:", games);
