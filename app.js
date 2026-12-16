@@ -393,9 +393,14 @@ cancelModalBtn.addEventListener("click", function () {
 });
 
 // Закрытие по клику на затемненный фон (вне окна)
+let isDownOnBackdrop = false;
+
+modal.addEventListener("mousedown", function (event) {
+  isDownOnBackdrop = event.target === modal;
+});
+
 modal.addEventListener("click", function (event) {
-  // Если клик пришелся ровно по тегу <dialog> (фону), а не по форме внутри
-  if (event.target === modal) {
+  if (event.target === modal && isDownOnBackdrop) {
     modal.close();
   }
 });
