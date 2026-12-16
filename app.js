@@ -1,3 +1,31 @@
+// Ключ, под которым данные лежат в localStorage
+const STORAGE_KEY = "game-backlog:games";
+
+// Сохранить текущий массив games в localStorage
+function saveGames() {
+  try {
+    const json = JSON.stringify(games);
+    localStorage.setItem(STORAGE_KEY, json);
+  } catch (error) {
+    console.error("Не удалось сохранить игры:", error);
+  }
+}
+
+// Загрузить массив игр из localStorage
+// Возвращает массив или null, если данных нет / они битые
+function loadGames() {
+  try {
+    const json = localStorage.getItem(STORAGE_KEY);
+    if (json === null) {
+      return null; // ключа нет — первый запуск или хранилище очищено
+    }
+    return JSON.parse(json);
+  } catch (error) {
+    console.error("Не удалось загрузить игры:", error);
+    return null;
+  }
+}
+
 // Массив с данными игр
 let games = [
   {
