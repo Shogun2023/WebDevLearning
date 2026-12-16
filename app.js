@@ -11,15 +11,86 @@ function saveGames() {
   }
 }
 
+const VALID_STATUSES = ["backlog", "playing", "completed", "dropped"];
+
+// Привести одну запись к корректному виду.
+// Возвращает объект или null, если запись безнадёжна.
+function normalizeGame(raw) {
+  if (!raw || typeof raw !== "object") return null;
+
+  const title = typeof raw.title === "string" ? raw.title.trim() : "";
+  if (title === "") return null; // без названия игра бесполезна
+
+  const platform =
+    typeof raw.platform === "string" && raw.platform.trim() !== ""
+      ? raw.platform.trim()
+      : "PC";
+
+  const yearNum = Number(raw.year);
+  const year = Number.isFinite(yearNum) ? yearNum : new Date().getFullYear();
+
+  // rating: null — «не оценено». Иначе — число 1–10.
+  let rating = null;
+  if (raw.rating !== null && raw.rating !== undefined && raw.rating !== "") {
+    const ratingNum = Number(raw.rating);
+    if (Number.isFinite(ratingNum)) {
+      rating = Math.min(10, Math.max(1, Math.round(ratingNum)));
+    }
+  }
+
+  const status = VALID_STATUSES.includes(raw.status) ? raw.status : "backlog";
+
+  const toneNum = Number(raw.tone);
+  const tone =
+    Number.isInteger(toneNum) && toneNum >= 1 && toneNum <= 8
+      ? toneNum
+      : Math.floor(Math.random() * 8) + 1;
+
+  const idNum = Number(raw.id);
+  const id = Number.isInteger(idNum) && idNum > 0 ? idNum : null;
+
+  return { id, title, platform, year, rating, status, tone };
+}
+
+// Нормализовать весь массив и выдать уникальные id
+function normalizeGames(list) {
+  const usedIds = new Set();
+  const result = [];
+  let nextId = 1;
+
+  for (const raw of list) {
+    const game = normalizeGame(raw);
+    if (!game) continue; // запись отбракована (например, без title)
+
+    // Если id нет или он уже занят — выдаём следующий свободный
+    if (game.id === null || usedIds.has(game.id)) {
+      while (usedIds.has(nextId)) nextId++;
+      game.id = nextId;
+    }
+    usedIds.add(game.id);
+
+    result.push(game);
+  }
+
+  return result;
+}
+
 // Загрузить массив игр из localStorage
 // Возвращает массив или null, если данных нет / они битые
 function loadGames() {
   try {
     const json = localStorage.getItem(STORAGE_KEY);
-    if (json === null) {
-      return null; // ключа нет — первый запуск или хранилище очищено
+    if (json === null) return null;
+
+    const parsed = JSON.parse(json);
+
+    // Защита: ожидаем именно массив
+    if (!Array.isArray(parsed)) {
+      console.warn("В localStorage лежит не массив — игнорирую");
+      return null;
     }
-    return JSON.parse(json);
+
+    return normalizeGames(parsed);
   } catch (error) {
     console.error("Не удалось загрузить игры:", error);
     return null;
