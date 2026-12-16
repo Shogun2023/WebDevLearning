@@ -335,6 +335,8 @@ function deleteGame(id) {
   // Иммутабельное удаление: создаём новый массив без удалённой игры
   games = games.filter((g) => g.id !== id);
 
+  saveGames();
+
   // Если редактировали именно эту игру — сбрасываем режим
   if (editingGameId === id) {
     editingGameId = null;
@@ -424,6 +426,7 @@ gameForm.addEventListener("submit", function (event) {
       tone,
     });
 
+    saveGames();
     resetFilters();
   } else {
     // ===== РЕЖИМ РЕДАКТИРОВАНИЯ =====
@@ -435,6 +438,8 @@ gameForm.addEventListener("submit", function (event) {
       game.rating = rating;
       game.status = status;
       // tone не трогаем — обложка остаётся прежней
+
+      saveGames();
     }
   }
 
