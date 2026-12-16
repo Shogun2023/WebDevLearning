@@ -130,10 +130,14 @@ function renderGames(gamesArray) {
         <div class="game-card__body">
           <h3 class="game-card__title">${game.title}</h3>
           <p class="game-card__meta">${game.platform} • ${game.year}</p>
-          <div class="game-card__rating">
-            <span class="game-card__stars">${getStars(game.rating)}</span>
-            <span class="game-card__score">${game.rating}/10</span>
-          </div>
+                  <div class="game-card__rating">
+          ${
+            game.rating === null
+              ? `<span class="game-card__score">Не оценено</span>`
+              : `<span class="game-card__stars">${getStars(game.rating)}</span>
+               <span class="game-card__score">${game.rating}/10</span>`
+          }
+        </div>
         </div>
         
         <div class="game-card__actions">
@@ -220,7 +224,12 @@ function applyFilters() {
   } else if (sortField === "title") {
     filteredGames.sort((a, b) => a.title.localeCompare(b.title, "ru") * sign);
   } else if (sortField === "rating") {
-    filteredGames.sort((a, b) => (a.rating - b.rating) * sign);
+    filteredGames.sort((a, b) => {
+      if (a.rating === null && b.rating === null) return 0;
+      if (a.rating === null) return 1; // неоценённые — всегда в конец
+      if (b.rating === null) return -1;
+      return (a.rating - b.rating) * sign;
+    });
   }
 
   // 5. Проверяем, есть ли что отрисовать
@@ -286,7 +295,7 @@ function getStatusLabel(status) {
 
 // Вспомогательная функция для звезд
 function getStars(rating) {
-  // Округляем оценку (9/10 = 4.5 -> 5 звезд, 8/10 = 4 звезды)
+  if (rating === null) return "—";
   const fullStars = Math.round(rating / 2);
   return "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
 }
@@ -318,7 +327,7 @@ function openModalForEdit(id) {
   document.getElementById("game-title").value = game.title;
   document.getElementById("game-platform").value = game.platform;
   document.getElementById("game-year").value = game.year;
-  document.getElementById("game-rating").value = game.rating;
+  document.getElementById("game-rating").value = game.rating ?? "";
   document.getElementById("game-status").value = game.status;
 
   modal.showModal();
@@ -402,7 +411,8 @@ gameForm.addEventListener("submit", function (event) {
   const title = document.getElementById("game-title").value.trim();
   const platform = document.getElementById("game-platform").value;
   const year = Number(document.getElementById("game-year").value);
-  const rating = Number(document.getElementById("game-rating").value);
+  const ratingRaw = document.getElementById("game-rating").value.trim();
+  const rating = ratingRaw === "" ? null : Number(ratingRaw);
   const status = document.getElementById("game-status").value;
 
   if (title === "") {
