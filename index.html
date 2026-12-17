@@ -263,16 +263,7 @@
 
             <div class="form-group">
               <label for="game-year" class="form-label">Год выхода</label>
-              <input
-                type="number"
-                id="game-year"
-                name="year"
-                class="form-input"
-                required
-                min="1970"
-                max="2030"
-                placeholder="2023"
-              />
+              <select id="game-year" name="year" class="form-input"></select>
             </div>
           </div>
 
@@ -286,7 +277,7 @@
                 class="form-input"
                 min="1"
                 max="10"
-                placeholder="9"
+                placeholder="—"
               />
             </div>
 
@@ -298,6 +289,34 @@
                 <option value="completed">Пройдено</option>
                 <option value="dropped">Брошено</option>
               </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="game-added-at" class="form-label"
+                >Добавлена в трекер</label
+              >
+              <input
+                type="date"
+                id="game-added-at"
+                name="addedAt"
+                class="form-input"
+              />
+            </div>
+            <div class="form-group" id="completed-at-group" hidden>
+              <label for="game-completed-at" class="form-label"
+                >Дата прохождения</label
+              >
+              <input
+                type="date"
+                id="game-completed-at"
+                name="completedAt"
+                class="form-input"
+              />
+              <small class="form-hint"
+                >Можно оставить пустым, если не помнишь</small
+              >
             </div>
           </div>
         </div>

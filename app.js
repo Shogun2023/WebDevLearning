@@ -13,6 +13,14 @@ function saveGames() {
 
 const VALID_STATUSES = ["backlog", "playing", "completed", "dropped"];
 
+// Проверка: строка в формате YYYY-MM-DD и реальная дата
+function isValidDateStr(value) {
+  if (typeof value !== "string") return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const t = Date.parse(value);
+  return !Number.isNaN(t);
+}
+
 // Привести одну запись к корректному виду.
 // Возвращает объект или null, если запись безнадёжна.
 function normalizeGame(raw) {
@@ -27,7 +35,12 @@ function normalizeGame(raw) {
       : "PC";
 
   const yearNum = Number(raw.year);
-  const year = Number.isFinite(yearNum) ? yearNum : new Date().getFullYear();
+  const year =
+    Number.isFinite(yearNum) &&
+    yearNum >= MIN_YEAR &&
+    yearNum <= CURRENT_YEAR + 5
+      ? Math.round(yearNum)
+      : CURRENT_YEAR;
 
   // rating: null — «не оценено». Иначе — число 1–10.
   let rating = null;
@@ -49,7 +62,26 @@ function normalizeGame(raw) {
   const idNum = Number(raw.id);
   const id = Number.isInteger(idNum) && idNum > 0 ? idNum : null;
 
-  return { id, title, platform, year, rating, status, tone };
+  // Даты: валидная YYYY-MM-DD или null
+  const addedAt = isValidDateStr(raw.addedAt) ? raw.addedAt : null;
+
+  let completedAt = isValidDateStr(raw.completedAt) ? raw.completedAt : null;
+  // Инвариант: дата прохождения — только у completed
+  if (status !== "completed") {
+    completedAt = null;
+  }
+
+  return {
+    id,
+    title,
+    platform,
+    year,
+    rating,
+    status,
+    tone,
+    addedAt,
+    completedAt,
+  };
 }
 
 // Нормализовать весь массив и выдать уникальные id
@@ -107,6 +139,8 @@ const DEFAULT_GAMES = [
     rating: 9,
     status: "playing",
     tone: 1,
+    addedAt: "2025-11-10",
+    completedAt: null,
   },
   {
     id: 2,
@@ -116,6 +150,8 @@ const DEFAULT_GAMES = [
     rating: 9,
     status: "completed",
     tone: 2,
+    addedAt: "2025-08-01",
+    completedAt: "2025-09-15",
   },
   {
     id: 3,
@@ -125,6 +161,8 @@ const DEFAULT_GAMES = [
     rating: 10,
     status: "completed",
     tone: 3,
+    addedAt: "2025-02-20",
+    completedAt: "2025-06-10",
   },
   {
     id: 4,
@@ -134,6 +172,8 @@ const DEFAULT_GAMES = [
     rating: 8,
     status: "backlog",
     tone: 4,
+    addedAt: "2026-01-05",
+    completedAt: null,
   },
   {
     id: 5,
@@ -143,6 +183,8 @@ const DEFAULT_GAMES = [
     rating: 9,
     status: "completed",
     tone: 5,
+    addedAt: "2025-04-12",
+    completedAt: "2025-05-30",
   },
   {
     id: 6,
@@ -152,6 +194,8 @@ const DEFAULT_GAMES = [
     rating: 6,
     status: "dropped",
     tone: 6,
+    addedAt: "2025-09-01",
+    completedAt: null,
   },
   {
     id: 7,
@@ -161,6 +205,8 @@ const DEFAULT_GAMES = [
     rating: 9,
     status: "playing",
     tone: 7,
+    addedAt: "2026-01-15",
+    completedAt: null,
   },
   {
     id: 8,
@@ -170,6 +216,8 @@ const DEFAULT_GAMES = [
     rating: 8,
     status: "backlog",
     tone: 8,
+    addedAt: "2025-12-20",
+    completedAt: null,
   },
 ];
 
@@ -382,7 +430,10 @@ const cancelModalBtn = document.getElementById("modal-cancel");
 function openModalForCreate() {
   editingGameId = null;
   modalTitle.textContent = "Добавить игру";
-  gameForm.reset(); // очищаем поля
+  gameForm.reset();
+  addedAtInput.value = todayLocalStr();
+  yearSelect.value = String(CURRENT_YEAR);
+  syncCompletedAtVisibility();
   modal.showModal();
 }
 
@@ -394,12 +445,16 @@ function openModalForEdit(id) {
   editingGameId = id;
   modalTitle.textContent = "Редактировать игру";
 
-  // Заполняем поля данными игры
   document.getElementById("game-title").value = game.title;
   document.getElementById("game-platform").value = game.platform;
+  yearSelect.value = String(game.year);
   document.getElementById("game-year").value = game.year;
   document.getElementById("game-rating").value = game.rating ?? "";
-  document.getElementById("game-status").value = game.status;
+  statusSelect.value = game.status;
+  addedAtInput.value = game.addedAt || "";
+  completedAtInput.value = game.completedAt || "";
+
+  syncCompletedAtVisibility();
 
   modal.showModal();
 }
@@ -476,6 +531,42 @@ modal.addEventListener("click", function (event) {
   }
 });
 
+// Локальная дата «сегодня» в формате YYYY-MM-DD (без сдвига по UTC)
+function todayLocalStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+const MIN_YEAR = 1950;
+const CURRENT_YEAR = new Date().getFullYear();
+
+const yearSelect = document.getElementById("game-year");
+const statusSelect = document.getElementById("game-status");
+const addedAtInput = document.getElementById("game-added-at");
+const completedAtInput = document.getElementById("game-completed-at");
+const completedAtGroup = document.getElementById("completed-at-group");
+
+// Заполняем список лет: от текущего вниз до 1950
+for (let y = CURRENT_YEAR; y >= MIN_YEAR; y--) {
+  const option = document.createElement("option");
+  option.value = String(y);
+  option.textContent = String(y);
+  yearSelect.appendChild(option);
+}
+// Показать/скрыть поле «Дата прохождения» в зависимости от статуса
+function syncCompletedAtVisibility() {
+  const isCompleted = statusSelect.value === "completed";
+  completedAtGroup.hidden = !isCompleted;
+  if (!isCompleted) {
+    completedAtInput.value = "";
+  }
+}
+
+statusSelect.addEventListener("change", syncCompletedAtVisibility);
+
 // ===== СОЗДАНИЕ ИГРЫ (Create) =====
 
 const gameForm = document.getElementById("game-form");
@@ -483,13 +574,21 @@ const gameForm = document.getElementById("game-form");
 gameForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
-  // Читаем поля
   const title = document.getElementById("game-title").value.trim();
   const platform = document.getElementById("game-platform").value;
-  const year = Number(document.getElementById("game-year").value);
+  const year = Number(yearSelect.value);
+
   const ratingRaw = document.getElementById("game-rating").value.trim();
   const rating = ratingRaw === "" ? null : Number(ratingRaw);
-  const status = document.getElementById("game-status").value;
+
+  const status = statusSelect.value;
+
+  const addedAtRaw = addedAtInput.value;
+  const addedAt = addedAtRaw !== "" ? addedAtRaw : null;
+
+  const completedAtRaw = completedAtInput.value;
+  const completedAt =
+    status === "completed" && completedAtRaw !== "" ? completedAtRaw : null;
 
   if (title === "") {
     alert("Введите название игры");
@@ -497,7 +596,7 @@ gameForm.addEventListener("submit", function (event) {
   }
 
   if (editingGameId === null) {
-    // ===== РЕЖИМ СОЗДАНИЯ =====
+    // ===== СОЗДАНИЕ =====
     const maxId = games.reduce((max, g) => Math.max(max, g.id), 0);
     const newId = maxId + 1;
     const tone = Math.floor(Math.random() * 8) + 1;
@@ -510,12 +609,14 @@ gameForm.addEventListener("submit", function (event) {
       rating,
       status,
       tone,
+      addedAt,
+      completedAt,
     });
 
     saveGames();
     resetFilters();
   } else {
-    // ===== РЕЖИМ РЕДАКТИРОВАНИЯ =====
+    // ===== РЕДАКТИРОВАНИЕ =====
     const game = games.find((g) => g.id === editingGameId);
     if (game) {
       game.title = title;
@@ -523,20 +624,19 @@ gameForm.addEventListener("submit", function (event) {
       game.year = year;
       game.rating = rating;
       game.status = status;
-      // tone не трогаем — обложка остаётся прежней
+      game.addedAt = addedAt;
+      game.completedAt = completedAt;
 
       saveGames();
     }
   }
 
-  // Обновляем интерфейс
   updateStats();
   applyFilters();
 
-  // Закрываем окно
   modal.close();
   gameForm.reset();
-  editingGameId = null; // сбрасываем режим
+  editingGameId = null;
 });
 
 // Сброс всех фильтров и поиска к начальному состоянию

@@ -5,6 +5,27 @@
 
 ---
 
+## 17.12.2026 — Этап 5.1: Модель данных — даты (addedAt, completedAt), выбор года
+
+**Сделано:**
+
+- В `DEFAULT_GAMES` добавлены `addedAt` и `completedAt` (у пройденных — разные месяцы 2025).
+- В модалку добавлены два `<input type="date">`: `#game-added-at` и `#game-completed-at` (в обёртке `#completed-at-group`, скрыта по умолчанию).
+- «Год выхода» заменён с `<input type="number">` на `<select>`; список лет (от текущего до 1950) заполняется из JS при старте.
+- CSS: `.form-input { width: 100%; min-width: 0; }` — все поля ровно по ширине формы (включая date и select); `.form-row:has(> .form-group[hidden]) { grid-template-columns: 1fr; }` — при скрытой дате прохождения поле «Добавлена в трекер» занимает всю строку; `.form-hint` для подсказки.
+- JS: `isValidDateStr()`, `todayLocalStr()`, `syncCompletedAtVisibility()`; чтение/запись дат в `submit` и модалках; год читается из `yearSelect`; `normalizeGame` валидирует даты и инвариант «completedAt только у completed», год ограничивается диапазоном `MIN_YEAR..CURRENT_YEAR+5`.
+
+**Понял:**
+
+- `<input type="date">` возвращает строку `YYYY-MM-DD` (или `''`); для трекера достаточно без времени.
+- `new Date().toISOString()` — UTC и может дать соседний день; локальная дата собирается из `getFullYear/getMonth/getDate` + `padStart`.
+- Заменяемые элементы (`input[type=date]`, `select`) в flex/grid лучше явно растягивать `width: 100%`; `min-width: 0` снимает «распирание» колонки.
+- `:has(> .form-group[hidden])` позволяет условно менять число колонок в grid без JS.
+- Нативный `<select>` со списком лет — привычный и удобный способ выбрать год (в отличие от number-поля, где старые годы набираются стрелками).
+- `completedAt` — опциональное поле: «Пройдено» без даты допустимо (`null`), не подменяем `addedAt`.
+- Инвариант: `completedAt` есть только у `completed`; при уходе со статуса поле скрывается и очищается.
+- Старые записи без дат → `null`, пользователь может вписать даты при редактировании.
+
 ## 16.12.2026 — Этап 4.5: Нормализация, краевые случаи, README
 
 **Сделано:**
