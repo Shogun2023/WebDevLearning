@@ -291,6 +291,12 @@ main {
   outline-offset: 2px;
 }
 
+.btn__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 .btn--primary {
   background-color: var(--color-accent);
   color: #ffffff;
@@ -746,16 +752,15 @@ main {
     font-size: 1.25rem; /* Уменьшаем логотип */
   }
 
-  /* Прячем текст кнопки, оставляем только плюс */
   .site-header .btn--primary {
-    padding: var(--space-sm);
-    font-size: 0; /* Прячем текст визуально */
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    gap: 0;
   }
 
-  .site-header .btn--primary::before {
-    content: "+";
-    font-size: 1.5rem;
-    line-height: 1;
+  .site-header .btn__label {
+    display: none;
   }
 
   /* 3. Счётчики (2 колонки вместо 5) */
