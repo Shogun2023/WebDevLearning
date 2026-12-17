@@ -107,23 +107,127 @@ main {
   outline-offset: 2px;
 }
 
-/* ===== Заглушка статистики ===== */
-.stats-page {
+/* ===== Статистика ===== */
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
   background-color: var(--color-surface);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  padding: var(--space-xl);
-  text-align: center;
 }
 
-.stats-page__title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: var(--space-sm);
+.summary-card__label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
-.stats-page__placeholder {
+
+.summary-card__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stats-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-lg);
+}
+
+.stat-block {
+  padding: var(--space-lg);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-block__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-md);
+}
+
+.stat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.stat-list__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-size: 0.875rem;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stat-list__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.stat-list__label {
+  color: var(--color-text);
+}
+
+.stat-list__value {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stat-list__empty {
   font-size: 0.875rem;
   color: var(--color-text-muted);
+}
+
+.stats-empty {
+  padding: var(--space-xl);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* Адаптивность статистики */
+@media (max-width: 900px) {
+  .stats-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats-blocks {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .summary-card {
+    padding: var(--space-sm);
+  }
+  .summary-card__value {
+    font-size: 1.25rem;
+  }
+  .stat-block {
+    padding: var(--space-md);
+  }
 }
 
 /* ===== Шапка ===== */

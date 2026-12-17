@@ -225,11 +225,60 @@
       </section>
       </div><!-- /#catalog-view -->
 
-      <div id="stats-view" class="view" role="tabpanel" aria-labelledby="tab-stats" hidden>
-        <section class="stats-page">
-          <h2 class="stats-page__title">Статистика</h2>
-          <p class="stats-page__placeholder">Здесь будет аналитика: средний рейтинг, распределения, динамика по месяцам.</p>
-        </section>
+            <div id="stats-view" class="view" role="tabpanel" aria-labelledby="tab-stats" hidden>
+        <div class="stats-page">
+          <div id="stats-content">
+            <div class="stats-summary">
+              <div class="summary-card">
+                <span class="summary-card__label">Всего игр</span>
+                <span class="summary-card__value" id="sum-total">0</span>
+              </div>
+              <div class="summary-card">
+                <span class="summary-card__label">Средний рейтинг</span>
+                <span class="summary-card__value" id="sum-avg-rating">—</span>
+              </div>
+              <div class="summary-card">
+                <span class="summary-card__label">Пройдено</span>
+                <span class="summary-card__value" id="sum-completion">—</span>
+              </div>
+              <div class="summary-card">
+                <span class="summary-card__label">Оценено / не оценено</span>
+                <span class="summary-card__value" id="sum-rated">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="stats-blocks">
+              <section class="stat-block">
+                <h3 class="stat-block__title">По статусам</h3>
+                <ul class="stat-list" id="dist-status"></ul>
+              </section>
+
+              <section class="stat-block">
+                <h3 class="stat-block__title">По платформам</h3>
+                <ul class="stat-list" id="dist-platform"></ul>
+              </section>
+
+              <section class="stat-block">
+                <h3 class="stat-block__title">По годам выхода</h3>
+                <ul class="stat-list" id="dist-year"></ul>
+              </section>
+
+              <section class="stat-block">
+                <h3 class="stat-block__title">Пройдено по месяцам</h3>
+                <ul class="stat-list" id="dist-completed-month"></ul>
+              </section>
+
+              <section class="stat-block">
+                <h3 class="stat-block__title">Добавлено по месяцам</h3>
+                <ul class="stat-list" id="dist-added-month"></ul>
+              </section>
+            </div>
+          </div>
+
+          <div class="stats-empty" id="stats-empty" hidden>
+            <p>Добавьте игры, чтобы увидеть аналитику.</p>
+          </div>
+        </div>
       </div>
     </main>
     <footer class="site-footer">

@@ -299,6 +299,8 @@ function updateStats() {
   document.getElementById("stat-playing").textContent = playingCount;
   document.getElementById("stat-completed").textContent = completedCount;
   document.getElementById("stat-dropped").textContent = droppedCount;
+
+  renderStats();
 }
 
 // ===== ЛОГИКА ФИЛЬТРАЦИИ =====
@@ -743,6 +745,107 @@ function getAddedByMonth(gamesList) {
   return Object.fromEntries(
     Object.entries(result).sort(([a], [b]) => a.localeCompare(b)),
   );
+}
+
+// "2025-09" → "Сентябрь 2025"
+const MONTH_NAMES = [
+  "Январь",
+  "Февраль",
+  "Март",
+  "Апрель",
+  "Май",
+  "Июнь",
+  "Июль",
+  "Август",
+  "Сентябрь",
+  "Октябрь",
+  "Ноябрь",
+  "Декабрь",
+];
+function formatMonthLabel(monthStr) {
+  const [y, m] = monthStr.split("-");
+  return `${MONTH_NAMES[Number(m) - 1]} ${y}`;
+}
+
+// Отрисовать распределение в <ul id="...">
+// options.labelFn — ключ → подпись; options.sortFn — функция сравнения для Object.entries
+function renderDistributionList(containerId, distribution, options = {}) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const labelFn = options.labelFn || ((k) => k);
+  const entries = Object.entries(distribution);
+  if (options.sortFn) entries.sort(options.sortFn);
+
+  if (entries.length === 0) {
+    container.innerHTML = '<li class="stat-list__empty">Нет данных</li>';
+    return;
+  }
+
+  container.innerHTML = entries
+    .map(
+      ([key, count]) =>
+        `<li class="stat-list__item">
+       <span class="stat-list__label">${labelFn(key)}</span>
+       <span class="stat-list__value">${count}</span>
+     </li>`,
+    )
+    .join("");
+}
+
+// Отрисовать всю вкладку статистики
+function renderStats() {
+  const contentEl = document.getElementById("stats-content");
+  const emptyEl = document.getElementById("stats-empty");
+  if (!contentEl || !emptyEl) return;
+
+  const total = games.length;
+
+  if (total === 0) {
+    contentEl.hidden = true;
+    emptyEl.hidden = false;
+    return;
+  }
+  contentEl.hidden = false;
+  emptyEl.hidden = true;
+
+  // --- Сводка ---
+  document.getElementById("sum-total").textContent = total;
+
+  const avg = getAverageRating(games);
+  document.getElementById("sum-avg-rating").textContent =
+    avg === null ? "—" : avg.toFixed(1);
+
+  const completion = getCompletionRate(games);
+  document.getElementById("sum-completion").textContent =
+    completion === null ? "—" : `${completion}%`;
+
+  const unrated = getUnratedCount(games);
+  document.getElementById("sum-rated").textContent =
+    `${total - unrated} / ${unrated}`;
+
+  // --- Распределения ---
+  const statusOrder = ["backlog", "playing", "completed", "dropped"];
+  renderDistributionList("dist-status", getDistribution(games, "status"), {
+    labelFn: getStatusLabel,
+    sortFn: (a, b) => statusOrder.indexOf(a[0]) - statusOrder.indexOf(b[0]),
+  });
+
+  renderDistributionList("dist-platform", getDistribution(games, "platform"), {
+    sortFn: (a, b) => b[1] - a[1],
+  });
+
+  renderDistributionList("dist-year", getDistribution(games, "year"), {
+    sortFn: (a, b) => Number(a[0]) - Number(b[0]),
+  });
+
+  renderDistributionList("dist-completed-month", getCompletedByMonth(games), {
+    labelFn: formatMonthLabel,
+  });
+
+  renderDistributionList("dist-added-month", getAddedByMonth(games), {
+    labelFn: formatMonthLabel,
+  });
 }
 
 // Первоначальный запуск при загрузке
