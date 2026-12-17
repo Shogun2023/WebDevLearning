@@ -790,12 +790,6 @@ main {
   gap: var(--space-md);
 }
 
-/* Если в строке остался один видимый .form-group (дата прохождения скрыта) —
-   растягиваем его на всю ширину, а не на половину */
-.form-row:has(> .form-group[hidden]) {
-  grid-template-columns: 1fr;
-}
-
 .form-label {
   font-size: 0.875rem;
   font-weight: 600;

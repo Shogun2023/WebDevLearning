@@ -431,7 +431,6 @@ function openModalForCreate() {
   editingGameId = null;
   modalTitle.textContent = "Добавить игру";
   gameForm.reset();
-  addedAtInput.value = todayLocalStr();
   yearSelect.value = String(CURRENT_YEAR);
   syncCompletedAtVisibility();
   modal.showModal();
@@ -448,14 +447,11 @@ function openModalForEdit(id) {
   document.getElementById("game-title").value = game.title;
   document.getElementById("game-platform").value = game.platform;
   yearSelect.value = String(game.year);
-  document.getElementById("game-year").value = game.year;
   document.getElementById("game-rating").value = game.rating ?? "";
   statusSelect.value = game.status;
-  addedAtInput.value = game.addedAt || "";
   completedAtInput.value = game.completedAt || "";
 
   syncCompletedAtVisibility();
-
   modal.showModal();
 }
 
@@ -545,7 +541,6 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const yearSelect = document.getElementById("game-year");
 const statusSelect = document.getElementById("game-status");
-const addedAtInput = document.getElementById("game-added-at");
 const completedAtInput = document.getElementById("game-completed-at");
 const completedAtGroup = document.getElementById("completed-at-group");
 
@@ -583,9 +578,6 @@ gameForm.addEventListener("submit", function (event) {
 
   const status = statusSelect.value;
 
-  const addedAtRaw = addedAtInput.value;
-  const addedAt = addedAtRaw !== "" ? addedAtRaw : null;
-
   const completedAtRaw = completedAtInput.value;
   const completedAt =
     status === "completed" && completedAtRaw !== "" ? completedAtRaw : null;
@@ -609,7 +601,7 @@ gameForm.addEventListener("submit", function (event) {
       rating,
       status,
       tone,
-      addedAt,
+      addedAt: todayLocalStr(), // ← автоматически, сегодня
       completedAt,
     });
 
@@ -624,7 +616,7 @@ gameForm.addEventListener("submit", function (event) {
       game.year = year;
       game.rating = rating;
       game.status = status;
-      game.addedAt = addedAt;
+      // addedAt не трогаем — фиксирован с момента создания
       game.completedAt = completedAt;
 
       saveGames();
