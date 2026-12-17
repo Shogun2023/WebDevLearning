@@ -675,6 +675,76 @@ tabStats.addEventListener("click", function () {
   switchTab("stats");
 });
 
+// ===== ПОДСЧЁТЫ ДЛЯ СТАТИСТИКИ =====
+
+// Средний рейтинг по оценённым играм (rating !== null). Возвращает число с 1 знаком или null.
+function getAverageRating(gamesList) {
+  const rated = gamesList.filter((g) => g.rating !== null);
+  if (rated.length === 0) return null;
+
+  const sum = rated.reduce((acc, g) => acc + g.rating, 0);
+  return Math.round((sum / rated.length) * 10) / 10;
+}
+
+// Процент пройденных от общего числа. 0–100, целое или с 1 знаком. Если игр нет — null.
+function getCompletionRate(gamesList) {
+  if (gamesList.length === 0) return null;
+  const completed = gamesList.filter((g) => g.status === "completed").length;
+  return Math.round((completed / gamesList.length) * 100);
+}
+
+// Количество игр без оценки
+function getUnratedCount(gamesList) {
+  return gamesList.filter((g) => g.rating === null).length;
+}
+
+// Распределение по полю (status, platform, year): { ключ: количество }
+function getDistribution(gamesList, key) {
+  return gamesList.reduce((acc, g) => {
+    const value = String(g[key]);
+    acc[value] = (acc[value] || 0) + 1;
+    return acc;
+  }, {});
+}
+
+// Топ-N игр по рейтингу (неоценённые не входят). Возвращает массив объектов.
+function getTopRated(gamesList, n) {
+  return gamesList
+    .filter((g) => g.rating !== null)
+    .slice()
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, n);
+}
+
+// Пройденные по месяцам: { "YYYY-MM": количество }. Только completedAt !== null.
+function getCompletedByMonth(gamesList) {
+  const result = {};
+  for (const g of gamesList) {
+    if (g.status === "completed" && g.completedAt) {
+      const month = g.completedAt.slice(0, 7); // "YYYY-MM"
+      result[month] = (result[month] || 0) + 1;
+    }
+  }
+  // Сортируем ключи по возрастанию месяца (объекты в JS не гарантируют порядок)
+  return Object.fromEntries(
+    Object.entries(result).sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
+// Добавленные по месяцам: { "YYYY-MM": количество }. Только addedAt !== null.
+function getAddedByMonth(gamesList) {
+  const result = {};
+  for (const g of gamesList) {
+    if (g.addedAt) {
+      const month = g.addedAt.slice(0, 7);
+      result[month] = (result[month] || 0) + 1;
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(result).sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
 // Первоначальный запуск при загрузке
 updateStats();
 applyFilters();
