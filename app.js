@@ -767,13 +767,14 @@ function formatMonthLabel(monthStr) {
   return `${MONTH_NAMES[Number(m) - 1]} ${y}`;
 }
 
-// Отрисовать распределение в <ul id="...">
-// options.labelFn — ключ → подпись; options.sortFn — функция сравнения для Object.entries
-function renderDistributionList(containerId, distribution, options = {}) {
+// Отрисовать распределение в виде горизонтальных баров
+// options.labelFn — ключ → подпись; options.sortFn — сортировка; options.colorFn — ключ → CSS-цвет полосы
+function renderDistributionBars(containerId, distribution, options = {}) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
   const labelFn = options.labelFn || ((k) => k);
+  const colorFn = options.colorFn || (() => "var(--color-accent)");
   const entries = Object.entries(distribution);
   if (options.sortFn) entries.sort(options.sortFn);
 
@@ -782,14 +783,23 @@ function renderDistributionList(containerId, distribution, options = {}) {
     return;
   }
 
+  const max = Math.max(...entries.map(([, count]) => count));
+
   container.innerHTML = entries
-    .map(
-      ([key, count]) =>
-        `<li class="stat-list__item">
-       <span class="stat-list__label">${labelFn(key)}</span>
-       <span class="stat-list__value">${count}</span>
-     </li>`,
-    )
+    .map(([key, count]) => {
+      const percent = max > 0 ? Math.round((count / max) * 100) : 0;
+      return `
+      <li class="stat-bar">
+        <div class="stat-bar__header">
+          <span class="stat-bar__label">${labelFn(key)}</span>
+          <span class="stat-bar__value">${count}</span>
+        </div>
+        <div class="stat-bar__track">
+          <div class="stat-bar__fill" style="width: ${percent}%; background-color: ${colorFn(key)};"></div>
+        </div>
+      </li>
+    `;
+    })
     .join("");
 }
 
@@ -824,26 +834,34 @@ function renderStats() {
   document.getElementById("sum-rated").textContent =
     `${total - unrated} / ${unrated}`;
 
-  // --- Распределения ---
+  // --- Распределения (бары) ---
   const statusOrder = ["backlog", "playing", "completed", "dropped"];
-  renderDistributionList("dist-status", getDistribution(games, "status"), {
+  const statusColors = {
+    backlog: "var(--status-backlog)",
+    playing: "var(--status-playing)",
+    completed: "var(--status-completed)",
+    dropped: "var(--status-dropped)",
+  };
+
+  renderDistributionBars("dist-status", getDistribution(games, "status"), {
     labelFn: getStatusLabel,
+    colorFn: (key) => statusColors[key] || "var(--color-accent)",
     sortFn: (a, b) => statusOrder.indexOf(a[0]) - statusOrder.indexOf(b[0]),
   });
 
-  renderDistributionList("dist-platform", getDistribution(games, "platform"), {
+  renderDistributionBars("dist-platform", getDistribution(games, "platform"), {
     sortFn: (a, b) => b[1] - a[1],
   });
 
-  renderDistributionList("dist-year", getDistribution(games, "year"), {
+  renderDistributionBars("dist-year", getDistribution(games, "year"), {
     sortFn: (a, b) => Number(a[0]) - Number(b[0]),
   });
 
-  renderDistributionList("dist-completed-month", getCompletedByMonth(games), {
+  renderDistributionBars("dist-completed-month", getCompletedByMonth(games), {
     labelFn: formatMonthLabel,
   });
 
-  renderDistributionList("dist-added-month", getAddedByMonth(games), {
+  renderDistributionBars("dist-added-month", getAddedByMonth(games), {
     labelFn: formatMonthLabel,
   });
 }

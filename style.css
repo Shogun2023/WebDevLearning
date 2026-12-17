@@ -167,27 +167,44 @@ main {
   gap: var(--space-sm);
 }
 
-.stat-list__item {
+/* Горизонтальный бар в списке статистики */
+.stat-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.stat-bar__header {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-md);
+  align-items: baseline;
+  gap: var(--space-sm);
   font-size: 0.875rem;
-  padding-bottom: var(--space-sm);
-  border-bottom: 1px solid var(--color-border);
 }
 
-.stat-list__item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.stat-list__label {
+.stat-bar__label {
   color: var(--color-text);
 }
 
-.stat-list__value {
+.stat-bar__value {
   font-weight: 600;
   color: var(--color-text);
+  font-variant-numeric: tabular-nums; /* цифры одинаковой ширины */
+}
+
+.stat-bar__track {
+  height: 8px;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.stat-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  transition: width 0.3s ease;
+  min-width: 4px; /* чтобы «1 из 50» не пропадало в ноль пикселей */
 }
 
 .stat-list__empty {
