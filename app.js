@@ -1,5 +1,7 @@
 // Ключ, под которым данные лежат в localStorage
 const STORAGE_KEY = "game-backlog:games";
+const MIN_YEAR = 1950;
+const CURRENT_YEAR = new Date().getFullYear();
 
 // Сохранить текущий массив games в localStorage
 function saveGames() {
@@ -535,9 +537,6 @@ function todayLocalStr() {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
-
-const MIN_YEAR = 1950;
-const CURRENT_YEAR = new Date().getFullYear();
 
 const yearSelect = document.getElementById("game-year");
 const statusSelect = document.getElementById("game-status");
