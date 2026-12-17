@@ -5,6 +5,24 @@
 
 ---
 
+## 17.12.2026 — Этап 5.2: Каркас вкладок «Каталог» / «Статистика»
+
+**Сделано:**
+
+- `<main>` расширен: теперь внутри вкладки (`<nav class="tabs">`), `#catalog-view` (stats, filters, games-grid, empty-state) и `#stats-view` (заглушка, `hidden`).
+- Разметка вкладок с `role="tablist"` / `role="tab"` / `role="tabpanel"`, `aria-selected`, `aria-controls` / `aria-labelledby`.
+- CSS: `.tabs`, `.tab`, `.tab.is-active` (`border-bottom: 2px`, `margin-bottom: -1px` — линия садится на линию контейнера), `.stats-page` — заглушка.
+- JS: `switchTab(tabName)` — переключает `hidden` у панелей и `is-active`/`aria-selected` у кнопок.
+
+**Понял:**
+
+- `<main>` — единственный контейнер основного содержимого; счётчики и фильтры теперь внутри него, а не над ним.
+- `role="tablist"` на контейнере, `role="tab"` на кнопках, `role="tabpanel"` на панелях + `aria-selected`/`aria-controls`/`aria-labelledby` связывают вкладки и панели для скринридеров.
+- `<button>` — нативный, Enter/Space работают из коробки.
+- `classList.toggle('is-active', bool)` — добавить/убрать класс по условию.
+- `margin-bottom: -1px` у таба — активная линия 2px «садится» поверх 1px-линии контейнера.
+- Переключение вкладок через `hidden` не сбрасывает состояние каталога — DOM-элементы не пересоздаются.
+
 ## 17.12.2026 — Этап 5.1: Модель данных — даты (addedAt, completedAt), выбор года
 
 **Сделано:**

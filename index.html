@@ -10,11 +10,26 @@
     <title>Game Backlog — мой трекер игр</title>
     <link rel="stylesheet" href="style.css" />
   </head>
+
   <body>
     <header class="site-header">
       <h1 class="site-header__logo">🎮 Game Backlog</h1>
       <button type="button" class="btn btn--primary">+ Добавить игру</button>
     </header>
+
+
+        <main>
+      <nav class="tabs" role="tablist" aria-label="Разделы приложения">
+        <button type="button" class="tab is-active" id="tab-catalog" role="tab" aria-selected="true" aria-controls="catalog-view">
+          Каталог
+        </button>
+        <button type="button" class="tab" id="tab-stats" role="tab" aria-selected="false" aria-controls="stats-view">
+          Статистика
+        </button>
+      </nav>
+
+      <div id="catalog-view" class="view" role="tabpanel" aria-labelledby="tab-catalog">
+
     <section class="stats">
       <ul class="stats__list">
         <li class="stat">
@@ -111,6 +126,7 @@
         </li>
       </ul>
     </section>
+
     <section class="filters">
       <div class="search">
         <svg
@@ -178,7 +194,9 @@
         </div>
       </div>
     </section>
-    <main>
+
+      </section>
+
       <section class="games-grid" aria-label="Каталог игр"></section>
 
       <!-- Пустое состояние (скрыто по умолчанию) -->
@@ -205,6 +223,14 @@
         </p>
         <button type="button" class="btn btn--primary">+ Добавить игру</button>
       </section>
+      </div><!-- /#catalog-view -->
+
+      <div id="stats-view" class="view" role="tabpanel" aria-labelledby="tab-stats" hidden>
+        <section class="stats-page">
+          <h2 class="stats-page__title">Статистика</h2>
+          <p class="stats-page__placeholder">Здесь будет аналитика: средний рейтинг, распределения, динамика по месяцам.</p>
+        </section>
+      </div>
     </main>
     <footer class="site-footer">
       <p>Учебный проект · WebDevLearning · 2026</p>

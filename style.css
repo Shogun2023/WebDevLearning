@@ -68,6 +68,64 @@ main {
   margin: 0 auto;
 }
 
+/* ===== Вкладки ===== */
+.tabs {
+  display: flex;
+  gap: var(--space-xs);
+  max-width: 1200px;
+  margin: 0 auto var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  padding: var(--space-sm) var(--space-md);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab.is-active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ===== Заглушка статистики ===== */
+.stats-page {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.stats-page__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+.stats-page__placeholder {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
 /* ===== Шапка ===== */
 .site-header {
   display: flex;
