@@ -12,3 +12,6 @@ Thumbs.db
 
 # Node (пригодится на этапе 6)
 node_modules/
+
+# Сборка
+dist/

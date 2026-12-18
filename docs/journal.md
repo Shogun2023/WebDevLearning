@@ -5,6 +5,28 @@
 
 ---
 
+## 18.12.2026 — Этап 6.1: Инициализация npm и Vite, перенос файлов
+
+**Сделано:**
+
+- `npm init -y`, `package.json`: `type: module`, скрипты `dev` / `build` / `preview`, `vite` в devDependencies.
+- `npm install`, `dist/` добавлен в `.gitignore`.
+- Создана `src/`: `style.css` → `src/style.css`, `app.js` → `src/main.js`.
+- В `index.html`: `<link href="/src/style.css">`, `<script type="module" src="/src/main.js">`, `<link rel="icon" href="data:,">` (убрали 404 на favicon).
+- Проверено: `npm run dev` (HMR), `npm run build` (dist/), `npm run preview` (4173), все сценарии этапа 5 работают.
+
+**Понял:**
+
+- `npm run dev` и `npm run preview` — долгоживущие процессы, занимают терминал; `build` — короткая. Для параллельной работы — вторая вкладка терминала.
+- В терминале с работающим dev другие команды не вводить: Vite перехватывает ввод (`r`, `q`, `o`).
+- Windows PowerShell по умолчанию блокирует `npm.ps1` (политика скриптов). Лечится `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` + перезапуск терминала; либо работа в cmd.
+- Vite требует `index.html` в корне; исходники — в `src/`. `type="module"` обязателен для ES-модулей и HMR.
+- `favicon.ico` 404 — браузер сам просит иконку вкладки; не ошибка. Гасится `<link rel="icon" href="data:,">`.
+- `304 Not Modified` в Network — файл не изменился, взят из кэша; не ошибка.
+- Смена origin (`127.0.0.1:5500` → `localhost:5173`) → другое `localStorage`; старые данные не пропали, просто не видны.
+- `dist/` и `node_modules/` — в `.gitignore`; `package-lock.json` — коммитить.
+- `"type": "module"` в `package.json` — проект на ES-модулях (понадобится в 6.2).
+
 ## 17.12.2026 — Этап 5.6: Полировка и закрытие этапа 5
 
 **Сделано:**
