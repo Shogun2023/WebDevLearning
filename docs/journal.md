@@ -5,6 +5,28 @@
 
 ---
 
+## 18.12.2026 — Этап 6.3: ESLint
+
+**Сделано:**
+
+- Установлены `eslint`, `@eslint/js`, `globals` (devDependencies).
+- Создан `eslint.config.js` (flat config, ESLint 9): `ignores` (`dist/`, `node_modules/`, `playground/`), `js.configs.recommended`, `sourceType: 'module'`, `ecmaVersion: 'latest'`, `globals: browser + es2021`, правила `eqeqeq` и `no-unused-vars`.
+- В `package.json` добавлен скрипт `lint`: `eslint .`.
+- Прогнан линтер, найденное исправлено (перечислить, если что-то было).
+- Проверено: `npm run lint` — 0 ошибок; `npm run dev`, `npm run build` работают; сценарии этапа 5/6.2 целы.
+
+**Понял:**
+
+- ESLint — статический анализ кода без запуска; ловит формальные ошибки (неиспользуемые переменные, `==`, необъявленные имена), а не смысловые баги.
+- ESLint 9 использует flat config: `eslint.config.js` с `export default [...]` — массив конфигурационных объектов, применяемых по порядку.
+- `ignores` — чтобы не проверять `dist/`, `node_modules/`, `playground/`.
+- `globals.browser` + `globals.es2021` — окружение: DOM-имена и стандартные объекты JS, иначе `no-undef` на `document`, `confirm`, `Object`, `Set`.
+- `sourceType: 'module'` — обязателен для парсинга `import`/`export`.
+- `js.configs.recommended` — базовые правила; `eqeqeq` добавляем вручную (его нет в recommended).
+- `no-unused-vars` не ругается на экспортируемые имена — они могут импортироваться снаружи.
+- `// eslint-disable-next-line` — крайняя мера; сначала понять, что именно правило ругает.
+- `npm run lint` — короткая команда (завершается сама), в отличие от `dev`/`preview`.
+
 ## 18.12.2026 — Этап 6.2: Переименование app.js → main.js, разбиение на модули и объект state
 
 **Сделано:**
