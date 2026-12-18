@@ -5,14 +5,35 @@
 
 ---
 
+## 18.12.2026 — Этап 6.2: Переименование app.js → main.js, разбиение на модули и объект state
+
+**Сделано:**
+
+- `src/app.js` переименован в `src/main.js`; в `index.html` путь скрипта обновлён на `/src/main.js`.
+- Монолит (~450 строк) разбит на 10 модулей в `src/`: `constants.js`, `utils.js`, `state.js`, `storage.js`, `render.js`, `stats.js`, `filters.js`, `modal.js`, `tabs.js` и точка входа `main.js` (~20 строк).
+- `let games` / `editingGameId` / `currentSearchQuery` / `currentStatusFilter` / `currentSort` заменены единым объектом `state` (`src/state.js`).
+- Обработчики событий вынесены в `initFilters`, `initModal`, `initTabs`; `main.js` теперь — тонкая точка сборки: импорты, `state.games = loadGames() || DEFAULT_GAMES`, `initX()`, `updateStats()`, `applyFilters()`.
+- Отладочный `console.log("Данные загружены:", games)` убран.
+- Проверено: все сценарии этапа 5 работают, консоль чистая.
+
+**Понял:**
+
+- В ES-модулях импортированную привязку нельзя переприсвоить (`games = ...` → ошибка); свойства импортированного объекта менять можно — поэтому `state.games = ...` вместо `games = ...`.
+- Граф модулей без циклов: `constants`/`utils`/`state` наверху, `main.js` внизу; один модуль = одна зона ответственности.
+- `export function` / `export const` — что модуль отдаёт; `import { ... } from './x.js'` — что берёт (путь с `.js` обязателен).
+- `initX()`-функции (вешают обработчики) — подготовка к компонентному подходу: модуль сам отвечает за свою инициализацию.
+- Чистые функции (`renderGames(gamesArray)`, `getAverageRating(gamesList)`) не зависят от `state` — их легко тестировать и переиспользовать; функции, читающие `state` (`updateStats`, `renderStats`), знают о глобальном состоянии приложения.
+- ES-модули не вываливают экспорты в глобальную область — поэтому `state` в консоли напрямую не виден. Для отладки можно временно добавить `window.__state = state` в точке входа, потом убрать.
+- Пустая консоль — это хорошо: значит, нет ошибок. Отладочные `console.log` в рабочем коде не нужны.
+
 ## 18.12.2026 — Этап 6.1: Инициализация npm и Vite, перенос файлов
 
 **Сделано:**
 
 - `npm init -y`, `package.json`: `type: module`, скрипты `dev` / `build` / `preview`, `vite` в devDependencies.
 - `npm install`, `dist/` добавлен в `.gitignore`.
-- Создана `src/`: `style.css` → `src/style.css`, `app.js` → `src/main.js`.
-- В `index.html`: `<link href="/src/style.css">`, `<script type="module" src="/src/main.js">`, `<link rel="icon" href="data:,">` (убрали 404 на favicon).
+- Создана `src/`: `style.css` → `src/style.css`, `app.js` → `src/app.js`.
+- В `index.html`: `<link href="/src/style.css">`, `<script type="module" src="/src/app.js">`, `<link rel="icon" href="data:,">` (убрали 404 на favicon).
 - Проверено: `npm run dev` (HMR), `npm run build` (dist/), `npm run preview` (4173), все сценарии этапа 5 работают.
 
 **Понял:**
