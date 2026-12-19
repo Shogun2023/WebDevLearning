@@ -5,6 +5,23 @@
 
 ---
 
+## 19.12.2026 — Этап 7 (подготовка): выбор API, прокси Vite, лаборатория 01
+
+**Сделано:**
+
+- Перебрали API: CheapShark, FreeToGame, Studio Ghibli — из сети недоступны или нестабильны (pending → 500 / ECONNRESET).
+- Выбран Open Library API (без ключа, возвращает JSON).
+- В `vite.config.js` настроен прокси `/openlibrary` → `https://openlibrary.org` (обход CORS/сетевых ограничений в dev-режиме).
+- Создана лаборатория `playground/api-lab/01-first-fetch.html`: `fetch('/openlibrary/search.json?q=harry+potter&limit=5')`, вывод результата в консоль и DOM.
+
+**Понял:**
+
+- URL, открывающийся в браузере, не гарантирует работу `fetch`: мешают CORS или сетевая блокировка. Прокси Vite обходит это в dev-режиме.
+- Прокси Vite работает только при `npm run dev`; в `preview` и `build` его нет.
+- Open Library возвращает объект `{ numFound, docs }`, а не массив — книги лежат в `docs`.
+- `ECONNRESET` в логе Vite-прокси — проблема сети/цели, а не вашего JS.
+- `fetch` не бросает исключение на 404/500 — нужно проверять `response.ok` вручную.
+
 ## 18.12.2026 — Этап 6.4: Полировка и закрытие этапа 6
 
 **Сделано:**

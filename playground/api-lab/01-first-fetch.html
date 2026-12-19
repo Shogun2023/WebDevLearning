@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Lab 01 — Open Library</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2933;
+        background: #f7f8fa;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      .card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        margin: 1rem 0;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        background: #4f46e5;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4338ca;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      pre {
+        background: #1f2933;
+        color: #e5e7eb;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-size: 0.8rem;
+      }
+      #status {
+        color: #52606d;
+        font-size: 0.875rem;
+      }
+      #count {
+        font-weight: 600;
+        color: #1f2933;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Лаборатория 01 — первый fetch (Open Library)</h1>
+    <p>Нажмите кнопку — найдём книги по запросу «harry potter».</p>
+
+    <button id="load-btn" type="button">Найти книги</button>
+    <p id="status"></p>
+
+    <div class="card" id="summary-card" hidden>
+      <p>Найдено книг: <span id="count">0</span></p>
+      <p id="first-title"></p>
+    </div>
+
+    <pre id="raw-output"></pre>
+
+    <script type="module">
+      const btn = document.getElementById("load-btn");
+      const statusEl = document.getElementById("status");
+      const summaryCard = document.getElementById("summary-card");
+      const countEl = document.getElementById("count");
+      const firstTitleEl = document.getElementById("first-title");
+      const rawOutput = document.getElementById("raw-output");
+
+      const URL = "/openlibrary/search.json?q=harry+potter&limit=5";
+
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        statusEl.textContent = "Загружаем…";
+        summaryCard.hidden = true;
+
+        fetch(URL)
+          .then(function (response) {
+            console.log("Ответ:", response);
+            console.log("Статус:", response.status, response.ok);
+            if (!response.ok) {
+              throw new Error("HTTP " + response.status);
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            console.log("Данные:", data);
+
+            const docs = data.docs || [];
+            countEl.textContent = data.numFound ?? docs.length;
+            firstTitleEl.textContent = docs[0]
+              ? "Первая книга: " + docs[0].title
+              : "Ничего не найдено";
+            summaryCard.hidden = false;
+
+            rawOutput.textContent = JSON.stringify(docs.slice(0, 2), null, 2);
+            statusEl.textContent = "Готово.";
+          })
+          .catch(function (error) {
+            console.error("Ошибка:", error);
+            statusEl.textContent = "Ошибка: " + error.message;
+          })
+          .finally(function () {
+            btn.disabled = false;
+          });
+      });
+    </script>
+  </body>
+</html>
