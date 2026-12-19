@@ -13,6 +13,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/openlibrary/, ""),
       },
+      "/covers": {
+        target: "https://covers.openlibrary.org",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/covers/, ""),
+      },
     },
   },
 });

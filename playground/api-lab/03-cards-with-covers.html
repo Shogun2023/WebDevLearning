@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Lab 03 — карточки с обложками</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2933;
+        background: #f7f8fa;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        background: #4f46e5;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #4338ca;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #status {
+        font-size: 0.875rem;
+        color: #52606d;
+        margin: 1rem 0;
+        min-height: 1.2em;
+      }
+      #status.is-loading {
+        color: #3b82f6;
+      }
+      #status.is-error {
+        color: #ef4444;
+      }
+      #status.is-success {
+        color: #22c55e;
+      }
+
+      .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+      }
+
+      .book-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .book-card__cover {
+        position: relative;
+        aspect-ratio: 2 / 3;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .book-card__cover img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .book-card__cover-fallback {
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.875rem;
+        padding: 0.75rem;
+        text-align: center;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      }
+
+      .book-card__body {
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        flex-grow: 1;
+      }
+
+      .book-card__title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .book-card__meta {
+        font-size: 0.75rem;
+        color: #52606d;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Лаборатория 03 — карточки с обложками</h1>
+    <p>Запрос к Open Library, отрисовка карточек с картинками.</p>
+
+    <button id="load-btn" type="button">Найти книги</button>
+    <p id="status"></p>
+
+    <div class="books-grid" id="books-grid"></div>
+
+    <script type="module">
+      const btn = document.getElementById("load-btn");
+      const statusEl = document.getElementById("status");
+      const gridEl = document.getElementById("books-grid");
+
+      const COVER_URL = "/covers/b/id/";
+
+      function setStatus(text, className = "") {
+        statusEl.textContent = text;
+        statusEl.className = className;
+      }
+
+      function buildCoverHTML(book) {
+        const fallback = `<span class="book-card__cover-fallback">${book.title}</span>`;
+
+        const img = book.cover_i
+          ? `<img src="${COVER_URL}${book.cover_i}-M.jpg" alt="" loading="lazy">`
+          : "";
+
+        return `<div class="book-card__cover">${fallback}${img}</div>`;
+      }
+
+      function renderBooks(docs) {
+        if (!docs.length) {
+          gridEl.innerHTML = "";
+          return;
+        }
+
+        gridEl.innerHTML = docs
+          .map(function (book) {
+            const authors = Array.isArray(book.author_name)
+              ? book.author_name.join(", ")
+              : "Автор неизвестен";
+            const year = book.first_publish_year || "—";
+
+            return `
+              <article class="book-card">
+                ${buildCoverHTML(book)}
+                <div class="book-card__body">
+                  <h3 class="book-card__title">${book.title}</h3>
+                  <p class="book-card__meta">${authors} · ${year}</p>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        // Fallback для битых картинок: если не загрузилась — удаляем <img>,
+        // под ней остаётся градиент + название
+        gridEl.querySelectorAll("img").forEach(function (img) {
+          if (img.complete && img.naturalWidth === 0) {
+            img.remove();
+          }
+          img.addEventListener("error", function () {
+            img.remove();
+          });
+        });
+      }
+
+      async function loadBooks() {
+        btn.disabled = true;
+        gridEl.innerHTML = "";
+        setStatus("Загружаем…", "is-loading");
+
+        try {
+          const response = await fetch(
+            "/openlibrary/search.json?q=harry+potter&limit=12",
+          );
+
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+
+          const data = await response.json();
+          console.log("Данные:", data);
+
+          const docs = data.docs || [];
+          renderBooks(docs);
+
+          setStatus(
+            `Готово. Найдено: ${data.numFound ?? docs.length}`,
+            "is-success",
+          );
+        } catch (error) {
+          console.error("Ошибка:", error);
+          setStatus("Ошибка: " + error.message, "is-error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener("click", loadBooks);
+    </script>
+  </body>
+</html>
