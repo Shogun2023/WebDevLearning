@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Lab 05 — детали книги</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2933;
+        background: #f7f8fa;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      input[type="search"] {
+        font: inherit;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #fff;
+      }
+      input[type="search"]:focus-visible {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+      #status {
+        font-size: 0.875rem;
+        color: #52606d;
+        margin: 1rem 0;
+        min-height: 1.2em;
+      }
+      #status.is-loading {
+        color: #3b82f6;
+      }
+      #status.is-error {
+        color: #ef4444;
+      }
+      #status.is-success {
+        color: #22c55e;
+      }
+      #status.is-empty {
+        color: #f59e0b;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+      @media (max-width: 700px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .books-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .books-list li {
+        background: #fff;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition:
+          box-shadow 0.15s ease,
+          transform 0.15s ease;
+      }
+      .books-list li:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+      }
+      .books-list li.is-selected {
+        outline: 2px solid #4f46e5;
+        outline-offset: -2px;
+      }
+      .book-title {
+        font-weight: 600;
+      }
+      .book-meta {
+        color: #52606d;
+        font-size: 0.8rem;
+      }
+
+      .details {
+        background: #fff;
+        border-radius: 8px;
+        padding: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        min-height: 120px;
+      }
+      .details__placeholder {
+        color: #52606d;
+        font-size: 0.875rem;
+      }
+      .details__title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .details__description {
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+      }
+      .details__subjects {
+        font-size: 0.8rem;
+        color: #52606d;
+      }
+      .details__tag {
+        display: inline-block;
+        background: #f0f4f8;
+        border-radius: 999px;
+        padding: 0.125rem 0.5rem;
+        margin: 0 0.25rem 0.25rem 0;
+      }
+      .details__meta {
+        font-size: 0.8rem;
+        color: #52606d;
+        margin-top: 0.5rem;
+      }
+      .details__status {
+        font-size: 0.875rem;
+        color: #52606d;
+      }
+      .details__status.is-loading {
+        color: #3b82f6;
+      }
+      .details__status.is-error {
+        color: #ef4444;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Лаборатория 05 — детали книги</h1>
+    <p>
+      Найдите книгу и кликните по ней — запросим подробности по её
+      <code>key</code>.
+    </p>
+
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Например: harry potter"
+      aria-label="Поиск книг"
+      autocomplete="off"
+    />
+    <p id="status"></p>
+
+    <div class="layout">
+      <ul class="books-list" id="books-list"></ul>
+      <div class="details" id="details">
+        <p class="details__placeholder">
+          Выберите книгу слева — здесь появятся подробности.
+        </p>
+      </div>
+    </div>
+
+    <script type="module">
+      const input = document.getElementById("search-input");
+      const statusEl = document.getElementById("status");
+      const listEl = document.getElementById("books-list");
+      const detailsEl = document.getElementById("details");
+
+      const DEBOUNCE_MS = 300;
+      const MIN_QUERY_LENGTH = 2;
+
+      let debounceTimer = null;
+      let searchController = null;
+      let detailsController = null;
+
+      function setStatus(text, className = "") {
+        statusEl.textContent = text;
+        statusEl.className = className;
+      }
+
+      function renderBooks(docs) {
+        if (!docs.length) {
+          listEl.innerHTML = "";
+          return;
+        }
+
+        listEl.innerHTML = docs
+          .map(function (book) {
+            const authors = Array.isArray(book.author_name)
+              ? book.author_name.join(", ")
+              : "Автор неизвестен";
+            const year = book.first_publish_year || "—";
+            return `
+              <li data-key="${book.key}">
+                <div class="book-title">${book.title}</div>
+                <div class="book-meta">${authors} · ${year}</div>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      // --- Поиск (как в лабе 04) ---
+
+      async function searchBooks(query) {
+        if (searchController) searchController.abort();
+        searchController = new AbortController();
+
+        listEl.innerHTML = "";
+        detailsEl.innerHTML =
+          '<p class="details__placeholder">Выберите книгу слева — здесь появятся подробности.</p>';
+        setStatus("Загружаем…", "is-loading");
+
+        try {
+          const url =
+            "/openlibrary/search.json?limit=5&q=" + encodeURIComponent(query);
+          const response = await fetch(url, {
+            signal: searchController.signal,
+          });
+
+          if (!response.ok) throw new Error("HTTP " + response.status);
+
+          const data = await response.json();
+          const docs = data.docs || [];
+          renderBooks(docs);
+
+          if (docs.length === 0) {
+            setStatus("Ничего не найдено", "is-empty");
+          } else {
+            setStatus(`Найдено: ${data.numFound ?? docs.length}`, "is-success");
+          }
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          console.error("Ошибка поиска:", error);
+          setStatus("Ошибка: " + error.message, "is-error");
+        }
+      }
+
+      input.addEventListener("input", function () {
+        const query = input.value.trim();
+        clearTimeout(debounceTimer);
+
+        if (query.length < MIN_QUERY_LENGTH) {
+          if (searchController) {
+            searchController.abort();
+            searchController = null;
+          }
+          listEl.innerHTML = "";
+          setStatus(
+            query.length === 0
+              ? "Начните вводить название"
+              : `Введите ещё ${MIN_QUERY_LENGTH - query.length} символ(а)`,
+          );
+          return;
+        }
+
+        debounceTimer = setTimeout(function () {
+          searchBooks(query);
+        }, DEBOUNCE_MS);
+      });
+
+      // --- Делегирование клика по списку ---
+
+      listEl.addEventListener("click", function (event) {
+        const item = event.target.closest("li[data-key]");
+        if (!item) return;
+
+        const key = item.dataset.key;
+        // Подсветка выбранного
+        listEl
+          .querySelectorAll("li")
+          .forEach((li) => li.classList.remove("is-selected"));
+        item.classList.add("is-selected");
+
+        loadBookDetails(key);
+      });
+
+      // --- Загрузка деталей ---
+
+      async function loadBookDetails(key) {
+        if (detailsController) detailsController.abort();
+        detailsController = new AbortController();
+
+        detailsEl.innerHTML =
+          '<p class="details__status is-loading">Загружаем подробности…</p>';
+
+        try {
+          // key приходит как "/works/OL82563W"
+          const url = "/openlibrary" + key + ".json";
+          const response = await fetch(url, {
+            signal: detailsController.signal,
+          });
+
+          if (!response.ok) throw new Error("HTTP " + response.status);
+
+          const data = await response.json();
+          console.log("Детали:", data);
+
+          renderDetails(data);
+        } catch (error) {
+          if (error.name === "AbortError") return;
+          console.error("Ошибка деталей:", error);
+          detailsEl.innerHTML = `<p class="details__status is-error">Ошибка: ${error.message}</p>`;
+        }
+      }
+
+      function renderDetails(data) {
+        // description бывает строкой ИЛИ объектом { type, value }
+        let description = "";
+        if (typeof data.description === "string") {
+          description = data.description;
+        } else if (
+          data.description &&
+          typeof data.description.value === "string"
+        ) {
+          description = data.description.value;
+        }
+
+        const subjects = Array.isArray(data.subjects)
+          ? data.subjects.slice(0, 8)
+          : [];
+
+        const subjectsHTML = subjects
+          .map((s) => `<span class="details__tag">${s}</span>`)
+          .join("");
+
+        detailsEl.innerHTML = `
+          <h2 class="details__title">${data.title || "Без названия"}</h2>
+          ${description ? `<p class="details__description">${description}</p>` : '<p class="details__description">Описание отсутствует.</p>'}
+          ${subjectsHTML ? `<div class="details__subjects">${subjectsHTML}</div>` : ""}
+          <p class="details__meta">Дата первой публикации: ${data.first_publish_date || "—"}</p>
+        `;
+      }
+    </script>
+  </body>
+</html>
