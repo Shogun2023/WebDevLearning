@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playground — лаборатории</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2933;
+        background: #f7f8fa;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+      }
+      .subtitle {
+        color: #52606d;
+        font-size: 0.875rem;
+        margin-bottom: 1.5rem;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        color: #4f46e5;
+        font-size: 0.875rem;
+        text-decoration: none;
+      }
+      .back:hover {
+        text-decoration: underline;
+      }
+      .list {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .item {
+        display: block;
+        background: #fff;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        text-decoration: none;
+        color: inherit;
+        transition:
+          box-shadow 0.15s ease,
+          transform 0.15s ease;
+      }
+      .item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+      }
+      .item__num {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #4f46e5;
+        margin-bottom: 0.25rem;
+      }
+      .item__title {
+        font-weight: 600;
+        margin-bottom: 0.125rem;
+      }
+      .item__desc {
+        font-size: 0.8rem;
+        color: #52606d;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="/">← В приложение</a>
+    <h1>Playground</h1>
+    <p class="subtitle">
+      Учебные лаборатории и эксперименты. Не входят в сборку приложения.
+    </p>
+
+    <div class="list">
+      <a class="item" href="/playground/api-lab/01-first-fetch.html">
+        <span class="item__num">API Lab 01</span>
+        <div class="item__title">Первый fetch</div>
+        <div class="item__desc">
+          Запрос к Open Library, вывод JSON в консоль и DOM.
+        </div>
+      </a>
+
+      <a class="item" href="/playground/api-lab/02-async-await.html">
+        <span class="item__num">API Lab 02</span>
+        <div class="item__title">async/await, try/catch</div>
+        <div class="item__desc">
+          Тот же запрос через async/await, состояния loading / error / success.
+        </div>
+      </a>
+
+      <a class="item" href="/playground/api-lab/03-cards-with-covers.html">
+        <span class="item__num">API Lab 03</span>
+        <div class="item__title">Карточки с обложками</div>
+        <div class="item__desc">
+          Обложки из Open Library, fallback при ошибке картинки, loading="lazy".
+        </div>
+      </a>
+
+      <a class="item" href="/playground/api-lab/04-search-debounce.html">
+        <span class="item__num">API Lab 04</span>
+        <div class="item__title">Поиск: debounce + AbortController</div>
+        <div class="item__desc">
+          Поиск по мере ввода, отмена предыдущих запросов.
+        </div>
+      </a>
+
+      <a class="item" href="/playground/api-lab/05-book-details.html">
+        <span class="item__num">API Lab 05</span>
+        <div class="item__title">Клик по книге → детали</div>
+        <div class="item__desc">
+          Второй запрос по key, делегирование кликов, блок подробностей.
+        </div>
+      </a>
+
+      <a class="item" href="/playground/css-lab/grid-autofit.html">
+        <span class="item__num">CSS</span>
+        <div class="item__title">Grid: media queries vs auto-fit</div>
+        <div class="item__desc">
+          Сравнение двух подходов к адаптивной сетке.
+        </div>
+      </a>
+    </div>
+  </body>
+</html>
